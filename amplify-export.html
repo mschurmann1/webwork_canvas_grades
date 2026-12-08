@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amplify Completion Export</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --ink:#17202B; --muted:#5A6676; --line:#D6DCE4;
+  --navy:#0C2340; --orange:#E5541C; --orange-soft:#FDEDE5;
+  --flag:#9A5B00; --flag-bg:#FFF4D6; --bad:#B42318; --bad-bg:#FDECEA; --ok:#1D6B45;
+  --zero:#98A2B0; --bk:#1F4E8C; --bk-bg:#E6EEF9;
+  --c-zero-bg:#FCD9D6; --c-zero:#A3170D; --c-kept-bg:#FFD9C2; --c-kept:#A9390B;
+  --c-blank-bg:#FFEFA8; --c-blank:#6E4A00; --c-held-bg:#E7DAFB; --c-held:#5326A0;
+  --c-none-bg:#E3E8EF; --c-none:#4B5664; --c-bk-bg:#CFE0FA; --c-bk:#163F78; --c-ex-bg:#D3F0DF; --c-ex:#145C36;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E151D; --surface:#16202B; --ink:#E6EBF1; --muted:#9AA6B5; --line:#2A3847;
+    --navy:#BFD0E6; --orange:#F47A4A; --orange-soft:#3A2419;
+    --flag:#F2C265; --flag-bg:#382C10; --bad:#F59A8F; --bad-bg:#3A1C19; --ok:#6FCF9C; --zero:#6B7888; --bk:#9CC0F0; --bk-bg:#182C45;
+    --c-zero-bg:#5A1F1A; --c-zero:#FFB4AB; --c-kept-bg:#5A2C12; --c-kept:#FFB98F;
+    --c-blank-bg:#4A3B0C; --c-blank:#FFE07A; --c-held-bg:#3A2A5C; --c-held:#D5BFFF;
+    --c-none-bg:#2A3847; --c-none:#B5C0CD; --c-bk-bg:#1C3A63; --c-bk:#A9CBFF; --c-ex-bg:#163D29; --c-ex:#9BE3B9;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E151D; --surface:#16202B; --ink:#E6EBF1; --muted:#9AA6B5; --line:#2A3847;
+  --navy:#BFD0E6; --orange:#F47A4A; --orange-soft:#3A2419;
+  --flag:#F2C265; --flag-bg:#382C10; --bad:#F59A8F; --bad-bg:#3A1C19; --ok:#6FCF9C; --zero:#6B7888; --bk:#9CC0F0; --bk-bg:#182C45;
+    --c-zero-bg:#5A1F1A; --c-zero:#FFB4AB; --c-kept-bg:#5A2C12; --c-kept:#FFB98F;
+    --c-blank-bg:#4A3B0C; --c-blank:#FFE07A; --c-held-bg:#3A2A5C; --c-held:#D5BFFF;
+    --c-none-bg:#2A3847; --c-none:#B5C0CD; --c-bk-bg:#1C3A63; --c-bk:#A9CBFF; --c-ex-bg:#163D29; --c-ex:#9BE3B9;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:1.75rem;line-height:1.2;margin:0 0 6px;color:var(--navy);font-weight:700;letter-spacing:-0.01em}
+.lede{margin:0 0 28px;color:var(--muted);max-width:70ch}
+h2{font-size:1.05rem;margin:0 0 4px;font-weight:600}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px}
+.step > p.hint{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+.drops{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.drop{position:relative;border:1.5px dashed var(--line);border-radius:8px;padding:16px;min-height:118px;transition:border-color .15s,background .15s}
+.drop.hover{border-color:var(--orange);background:var(--orange-soft)}
+.drop.done{border-style:solid;border-color:var(--ok)}
+.drop strong{display:block;font-weight:600}
+.drop .sub{color:var(--muted);font-size:.85rem}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop .status{margin-top:8px;font-size:.85rem;color:var(--ok);word-break:break-word}
+.drop .status.err{color:var(--bad)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+th{background:var(--bg);font-weight:600;color:var(--muted);font-size:.8rem}
+tr:last-child td{border-bottom:0}
+select{font:inherit;font-size:.85rem;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);max-width:340px}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:500}
+.pill.flag{background:var(--flag-bg);color:var(--flag)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.ok{color:var(--ok)}
+.opts{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0 0;font-size:.9rem}
+.opts label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.issues{margin:14px 0 0;padding:12px 14px;background:var(--flag-bg);color:var(--flag);border-radius:8px;font-size:.88rem}
+.issues ul{margin:6px 0 0;padding-left:18px}
+.preview th.set{white-space:normal;min-width:84px;max-width:120px;font-size:.75rem;line-height:1.3}
+.preview td.num{text-align:right}
+.preview td.zero{color:var(--zero)}
+.preview td.flag{background:var(--flag-bg);color:var(--flag)}
+.preview td.bk{background:var(--bk-bg);color:var(--bk)}
+.pill.backup{background:var(--bk-bg);color:var(--bk)}
+.preview td.none{color:var(--zero);text-align:center}
+.preview td.none.flag{background:var(--flag-bg);color:var(--flag);font-size:.78rem}
+.preview td.name{position:sticky;left:0;background:var(--surface);font-weight:500}
+.preview th:first-child{position:sticky;left:0;z-index:1}
+.preview td.c{font-weight:600}
+.c-ok{}
+.c-zero{background:var(--c-zero-bg);color:var(--c-zero)}
+.c-bk{background:var(--c-bk-bg);color:var(--c-bk)}
+.c-kept{background:var(--c-kept-bg);color:var(--c-kept)}
+.c-blank{background:var(--c-blank-bg);color:var(--c-blank)}
+.c-held{background:var(--c-held-bg);color:var(--c-held)}
+.c-none{background:var(--c-none-bg);color:var(--c-none)}
+.c-ex{background:var(--c-ex-bg);color:var(--c-ex)}
+.preview td.c-blank,.preview td.c-held,.preview td.c-none,.preview td.c-ex{text-align:center;font-size:.8rem}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 18px;margin:12px 0 0;font-size:.84rem;color:var(--ink)}
+.legend h3{grid-column:1/-1;margin:6px 0 0;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.legend div{display:flex;align-items:center;gap:10px}
+.chip{display:inline-block;flex:none;white-space:nowrap;min-width:62px;text-align:center;padding:3px 8px;border-radius:5px;font-weight:600;font-size:.8rem;border:1px solid var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+button.primary{font:inherit;font-weight:600;padding:11px 20px;border-radius:8px;border:0;background:var(--orange);color:#fff;cursor:pointer}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+button.reset{font:inherit;font-weight:600;font-size:.88rem;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--navy);cursor:pointer}
+button.reset:hover{border-color:var(--orange);color:var(--orange)}
+.stephead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stephead h2{margin:0}
+.resets{display:flex;flex-wrap:wrap;gap:8px}
+.drop.next{border-style:solid;border-color:var(--orange);background:var(--orange-soft)}
+.drop.next .status{color:var(--orange);font-weight:600}
+.status .kept{color:var(--muted);font-weight:400}
+.msg{font-size:.9rem;color:var(--muted)}
+.msg.err{color:var(--bad)}
+.msg.good{color:var(--ok)}
+.empty{color:var(--muted);font-size:.9rem;margin:0}
+details.formula{margin-top:14px;font-size:.88rem;color:var(--muted)}
+details.formula summary{cursor:pointer;color:var(--ink);font-weight:500}
+.howto{margin:10px 0 16px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.howto details{border-top:1px solid var(--line)}
+.howto details:first-child{border-top:0}
+.howto summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:11px 14px;font-weight:600;font-size:.92rem;background:var(--bg)}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--orange);border-bottom:2px solid var(--orange);transform:rotate(-45deg);transition:transform .15s;flex:none}
+.howto details[open] summary::before{transform:rotate(45deg)}
+.howto summary:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
+.howto .body{padding:4px 16px 14px 34px;font-size:.88rem}
+.howto ol{margin:8px 0 0;padding-left:18px}
+.howto li{margin:4px 0}
+.howto p.note{margin:10px 0 0;color:var(--muted)}
+.howto .ui{font-weight:600;color:var(--navy)}
+.howto a{color:var(--orange);font-weight:600}
+.req{display:flex;gap:12px;align-items:flex-start;margin:0 0 22px;padding:12px 16px;background:var(--flag-bg);color:var(--flag);border:1px solid var(--flag);border-radius:8px;font-size:.9rem;max-width:880px}
+.req strong{display:block;color:var(--flag)}
+.req a{color:inherit;font-weight:600}
+.req .ic{font-size:1.1rem;line-height:1.3}
+@media (max-width:600px){main{padding:20px 14px 48px} h1{font-size:1.4rem}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.crumb{margin:0 0 10px;font-size:.88rem}
+.crumb a{color:var(--orange);font-weight:600;text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.mode{border:1px solid var(--line);border-radius:8px;padding:12px 16px 14px;margin:10px 0 16px;display:flex;flex-wrap:wrap;gap:10px 28px}
+.mode legend{font-weight:600;font-size:.92rem;padding:0 6px}
+.mode label{display:flex;gap:8px;align-items:baseline;cursor:pointer;font-size:.9rem}
+.mode label strong{font-weight:600}
+[hidden]{display:none!important}
+.tas{margin:16px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.tas .tahead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.tas select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);max-width:100%}
+.tas .hint{margin:6px 0 0}
+#taList{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tachip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;font-weight:600}
+.tachip .talogin{font-weight:400;color:var(--muted)}
+.tachip button{border:0;background:none;color:var(--muted);font-size:1rem;cursor:pointer;line-height:1;padding:0 4px}
+.tachip button:hover{color:var(--bad)}
+.filelist{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+td .sub{color:var(--muted);font-size:.8rem}
+button.reset.tiny{font-size:.78rem;padding:3px 9px;margin-left:6px}
+.req .ui{font-weight:600}
+.issues + .issues{margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <p class="crumb"><a href="index.html">&larr; All export types</a></p>
+  <h1>Amplify Completion Export</h1>
+  <p class="lede">Load one Canvas gradebook export and the completion files saved from Amplify. Choose how completion becomes a grade, check the student and column matches, then download a file to import into Canvas. Files are read in your browser and never uploaded anywhere.</p>
+  <div class="req"><span class="ic" aria-hidden="true">!</span><div><strong>Requires the Amplify Completion Check userscript</strong>The Amplify files come from the <span class="ui">Download CSV</span> button of the Amplify Completion Check Tampermonkey script, run on the Summary tab of each activity's teacher dashboard. With Tampermonkey installed, <a href="amplify-completion-check.user.js">install the Amplify Completion Check</a>. See <a href="rubric-export-setup.html">the Tampermonkey setup page</a> if Tampermonkey is not installed yet.</div></div>
+
+  <section class="step">
+    <div class="stephead">
+      <h2>Add your files</h2>
+      <div class="resets">
+      <button class="reset" type="button" data-next>Next section (keep Amplify files)</button>
+      <button class="reset" type="button" data-reset>Clear everything</button>
+      </div>
+    </div>
+    <div class="howto">
+      <details>
+        <summary>How to get the Canvas gradebook export</summary>
+        <div class="body">
+          <ol>
+            <li>In your Canvas course, open <span class="ui">Grades</span> from the course navigation.</li>
+            <li>Click <span class="ui">Export</span> at the top right of the Gradebook.</li>
+            <li>Choose <span class="ui">Export Entire Gradebook</span>. The .csv file downloads to your computer.</li>
+          </ol>
+          <p class="note">Make sure the Amplify activity assignments already exist in Canvas so their columns appear in the export. Students excused in Canvas appear as <strong>EX</strong> and are always kept as EX.</p>
+        </div>
+      </details>
+      <details>
+        <summary>How to get the Amplify completion files</summary>
+        <div class="body">
+          <ol>
+            <li>In Amplify Classroom, open the activity's <span class="ui">teacher dashboard</span> and choose the <span class="ui">Summary</span> tab.</li>
+            <li>Click <span class="ui">Check Completion</span> at the bottom right of the page.</li>
+            <li>Check the percent needed for Complete and the screen options, then click <span class="ui">Download CSV</span>.</li>
+            <li>Repeat for each activity, then drop all of the files in the <span class="ui">Amplify completion files</span> box below at once.</li>
+          </ol>
+          <p class="note">Complete, Incomplete and Not started come from the file, so they follow the percent set in the userscript when the file was saved.</p>
+        </div>
+      </details>
+    </div>
+    <p class="hint">Drop files onto a box or click it to browse. Each file is identified by its contents, so a file placed in the wrong box is sorted automatically.</p>
+    <div class="drops">
+      <div class="drop" id="dropCanvas">
+        <strong>Canvas gradebook export</strong><span class="sub">One .csv file</span>
+        <input type="file" accept=".csv,text/csv" id="inCanvas" aria-label="Canvas gradebook export">
+        <div class="status" id="stCanvas"></div>
+      </div>
+      <div class="drop" id="dropAmp">
+        <strong>Amplify completion files</strong><span class="sub">One .csv file per activity, several at once</span>
+        <input type="file" accept=".csv,text/csv" id="inAmp" multiple aria-label="Amplify completion files">
+        <div class="status" id="stAmp"></div>
+      </div>
+    </div>
+    <div id="ampList"></div>
+    <div class="tas" id="taPanel" hidden>
+      <div class="tahead">
+        <strong>Embedded Math Gym TAs</strong>
+        <select id="taPick" aria-label="Mark a student as an embedded Math Gym TA"></select>
+      </div>
+      <p class="hint">Embedded TAs are listed as students in Canvas. Marking them here skips them: their Canvas cells are left untouched, and they do not appear in the preview, the warnings or the report. Your choices are remembered in this browser (by abc123 login only) and are shared with the WeBWorK export pages.</p>
+      <div id="taList"></div>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2>Match students</h2>
+    <p class="hint">Amplify only has the name each student typed, so students are matched to Canvas by name. Exact matches are not listed. Anyone matched by a similar name, or not matched at all, is listed here so you can confirm or choose the right Canvas student. Your choices are remembered in this browser.</p>
+    <div id="matches"><p class="empty">Add a Canvas export and at least one Amplify file to match students.</p></div>
+  </section>
+
+  <section class="step">
+    <h2>Match activities to Canvas columns</h2>
+    <fieldset class="mode">
+      <legend>How should completion become a grade?</legend>
+      <label><input type="radio" name="mode" value="true" checked> <span><strong>True completion</strong>: the percent of screens worked, for example 66.7%</span></label>
+      <label><input type="radio" name="mode" value="tier"> <span><strong>Completion tiers</strong>: Complete 100%, Incomplete 70%, Not started 0%</span></label>
+    </fieldset>
+    <p class="hint">Each activity is paired with the Canvas column that shares its section number and name. The grade is written as points out of the column's points possible, so a column worth 10 points gets 6.67 for 66.7%.</p>
+    <div id="sets"><p class="empty">Add a Canvas export and an Amplify file to see the activities.</p></div>
+    <div class="opts">
+      <label><input type="checkbox" id="optOverwrite" checked> Overwrite scores already in the chosen column</label>
+      <label><input type="checkbox" id="optZero" checked> Enter 0 for students who have not started</label>
+      <label><input type="checkbox" id="optMissing"> Enter 0 for Canvas students with no Amplify record in the activity</label>
+    </div>
+    <div id="issues"></div>
+    <details class="formula">
+      <summary>How the grade is calculated</summary>
+      <p><strong>True completion</strong> uses the Percent column of the Amplify file, the share of counted screens the student worked. <strong>Completion tiers</strong> uses the Status column: Complete gives 100%, Incomplete gives 70%, and Not started gives 0%. Either percent is multiplied by the Canvas column's points possible and rounded to two decimals.</p>
+      <p>When a student appears more than once for an activity, for example after joining under two accounts, the record with the most work is used. Canvas students with no record in an activity are left untouched unless the last option is on. Any cell already marked EX in Canvas stays EX.</p>
+    </details>
+  </section>
+
+  <section class="step">
+    <h2>Preview</h2>
+    <div id="preview"><p class="empty">Grades appear here once an activity is matched to a column.</p></div>
+    <div class="legend" id="legend" hidden>
+      <h3>Entered in Canvas</h3>
+      <div><span class="chip c-ok">10.00</span> Same as the score already in Canvas</div>
+      <div><span class="chip c-bk">6.67</span> Changes the score now in Canvas</div>
+      <div><span class="chip c-zero">0</span> A 0 that will be entered in Canvas</div>
+      <h3>Not entered, Canvas cell left as is</h3>
+      <div><span class="chip c-kept">8.00</span> Existing Canvas score kept (overwrite is off)</div>
+      <div><span class="chip c-held">0 held</span> Not started, held back because the 0 option is off</div>
+      <div><span class="chip c-ex">EX</span> Excused in Canvas, EX is kept</div>
+      <div><span class="chip c-none">no record</span> No Amplify record in this activity, Canvas cell untouched</div>
+      <p class="hint" style="grid-column:1/-1;margin:4px 0 0">Hover over any cell to see the Amplify status and percent. The report button in Download lists every cell that is not entered.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2>Download</h2>
+    <p class="hint">The file keeps every row and column of your Canvas export, with only the chosen columns filled in. Import it through Canvas Gradebook, Import.</p>
+    <div class="actions">
+      <button class="primary" id="btnDownload" disabled>Download Canvas import file</button>
+      <button class="reset" type="button" id="btnReport" disabled>Download report of cells not entered</button>
+      <button class="reset" type="button" data-next>Next section (keep Amplify files)</button>
+      <button class="reset" type="button" data-reset>Clear everything</button>
+      <span class="msg" id="dlMsg"></span>
+    </div>
+    <p class="hint" style="margin-top:12px">The report lists every student whose cell was not filled, by activity, with the reason and what to do, plus students matched by a similar name. It opens in Excel and is for your records only, not for importing into Canvas.</p>
+    <p class="hint" style="margin-top:8px"><strong>Next section</strong> clears the Canvas export and the preview but keeps the Amplify files loaded. <strong>Clear everything</strong> removes all files. Either way, the grading choice, the options, and your student and column choices are kept.</p>
+  </section>
+</main>
+
+<script>
+/* ===== core logic ===== */
+function parseCSV(text){
+  if(text.charCodeAt(0)===0xFEFF) text=text.slice(1);
+  const rows=[]; let row=[], f='', q=false, i=0;
+  while(i<text.length){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){f+='"';i+=2;continue;} q=false;i++;continue; }
+      f+=c;i++;continue;
+    }
+    if(c==='"'){q=true;i++;continue;}
+    if(c===','){row.push(f);f='';i++;continue;}
+    if(c==='\r'){i++;continue;}
+    if(c==='\n'){row.push(f);rows.push(row);row=[];f='';i++;continue;}
+    f+=c;i++;
+  }
+  if(f!==''||row.length){row.push(f);rows.push(row);}
+  return rows;
+}
+function toCSV(rows){
+  return rows.map(r=>r.map(v=>{
+    v=v==null?'':String(v);
+    return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  }).join(',')).join('\n')+'\n';
+}
+function words(s){
+  return String(s).normalize('NFD').toLowerCase().replace(/[̀-ͯ']/g,'').split(/[^a-z0-9]+/).filter(Boolean);
+}
+function nameKey(s){return words(s).filter(t=>t.length>1).sort().join(' ');}
+const ID_COLS=new Set(['student','lastname','firstname','last name','first name','id','sis user id','sis login id','integration id','root account','section']);
+function isTestStudent(name){const n=String(name).toLowerCase().replace(/[^a-z]/g,'');return n==='studenttest'||n==='teststudent';}
+
+function parseCanvas(rows){
+  const hdr=rows[0]||[];
+  const ix=n=>hdr.findIndex(h=>h.trim().toLowerCase()===n);
+  const iName=ix('student'), iLast=ix('lastname')>=0?ix('lastname'):ix('last name'), iFirst=ix('firstname')>=0?ix('firstname'):ix('first name');
+  const iLogin=ix('sis login id');
+  if(iLogin<0||(iName<0&&iLast<0)) throw new Error('This does not look like a Canvas gradebook export (no SIS Login ID or student name column).');
+  const pp=rows.findIndex(r=>(r[0]||'').trim().toLowerCase()==='points possible');
+  const start=pp>=0?pp+1:1;
+  const students=[];
+  for(let r=start;r<rows.length;r++){
+    const row=rows[r]; if(!row||row.length<2) continue;
+    let last,first;
+    if(iLast>=0){last=(row[iLast]||'').trim();first=iFirst>=0?(row[iFirst]||'').trim():'';}
+    else{const parts=(row[iName]||'').split(/,\s*/);last=parts[0]||'';first=parts.slice(1).join(' ');}
+    if(!last&&!first) continue;
+    const name=first?last+', '+first:last;
+    if(isTestStudent(name)) continue;
+    students.push({row:r,name,first,last,login:(row[iLogin]||'').trim().toLowerCase(),key:nameKey(first+' '+last),lw:words(last),fw:words(first)});
+  }
+  const columns=[];
+  hdr.forEach((h,c)=>{
+    if(ID_COLS.has(h.trim().toLowerCase())) return;
+    const p=pp>=0?(rows[pp][c]||'').trim():'';
+    if(/read only/i.test(p)) return;
+    if(/(current|final|unposted) (score|points|grade)$/i.test(h)) return;
+    const clean=h.replace(/\(\d{3,}\)\s*$/,'');
+    columns.push({index:c,header:h,points:p,words:words(clean).filter(w=>!/^\d+$/.test(w)),nums:numbers(clean)});
+  });
+  return {rows,hdr,students,columns};
+}
+
+/* Section numbers such as 6.1 stay whole; course codes (MAT 1023) and years are dropped */
+function stripCourse(s){return String(s).replace(/\b[A-Za-z]{2,4}\s?\d{4}(\.\d+)?\b/g,' ').replace(/\b(19|20)\d{2}\b/g,' ');}
+function numbers(s){return (stripCourse(s).match(/\d+(?:\.\d+)*/g)||[]).map(n=>n.split('.').map(x=>String(+x)).join('.'));}
+const STOP=new Set(['section','module','unit','lesson','the','and','of','a','an','to','in','on','for','with','mat','math']);
+
+/* Completion file from the Amplify Completion Check userscript */
+function detectAmplify(rows){
+  const h=(rows[0]||[]).map(x=>x.trim().toLowerCase());
+  return h.includes('percent')&&h.includes('status')&&h.includes('screens counted');
+}
+function parseAmplify(rows,fileName){
+  const h=rows[0].map(x=>x.trim().toLowerCase()), ix=n=>h.indexOf(n);
+  const iAct=ix('activity'), iL=ix('last name'), iF=ix('first name'), iP=ix('percent'), iS=ix('status'),
+        iW=ix('screens worked'), iT=ix('screens counted'), iD=ix('marked done');
+  let title='';
+  const recs=[];
+  for(let r=1;r<rows.length;r++){
+    const row=rows[r]; if(!row||row.length<3) continue;
+    const last=(row[iL]||'').trim(), first=iF>=0?(row[iF]||'').trim():'';
+    if(!last&&!first) continue;
+    if(!title&&iAct>=0) title=(row[iAct]||'').trim();
+    const pct=parseFloat(row[iP]);
+    recs.push({last,first,name:first?last+', '+first:last,key:nameKey(first+' '+last),lw:words(last),fw:words(first),
+      pct:isFinite(pct)?pct:0,status:(row[iS]||'').trim()||'Not started',
+      worked:row[iW]||'',total:row[iT]||'',done:/yes/i.test(row[iD]||'')});
+  }
+  if(!title) title=fileName.replace(/\.csv$/i,'').replace(/\s*\(\d+\)\s*$/,'').replace(/\s*completion\s*$/i,'').trim();
+  if(!recs.length) throw new Error(fileName+' has no students.');
+  return {title,fileName,recs,nums:numbers(title),words:words(stripCourse(title)).filter(w=>!/^\d+$/.test(w)&&!STOP.has(w))};
+}
+
+/* Name matching. Returns {canvasRow, how} for an Amplify name, how = exact | similar */
+/* one last name written inside the other, e.g. garzacarranza and garza; at least 4 letters so short names do not hit by accident */
+function joinedIn(a,b){return a.length>=4&&b.length>a.length&&(b.startsWith(a)||b.endsWith(a));}
+function prefixMatch(a,b){return a===b||(a.length>=2&&b.startsWith(a))||(b.length>=2&&a.startsWith(b));}
+function candidates(rec,students){
+  const ex=students.filter(s=>s.key&&s.key===rec.key);
+  if(ex.length===1) return {list:ex,how:'exact'};
+  // last names overlap and first names agree (or one starts with the other, or is an initial)
+  const sim=students.filter(s=>{
+    const lastHit=rec.lw.some(w=>w.length>1&&s.lw.includes(w))||s.lw.some(w=>w.length>1&&rec.lw.includes(w))
+      ||joinedIn(rec.lw.join(''),s.lw.join(''))||joinedIn(s.lw.join(''),rec.lw.join(''));
+    const f1=rec.fw[0]||'', f2=s.fw[0]||'';
+    // initials such as P or PJ count when they start the other first name
+    const firstHit=!f1||!f2||prefixMatch(f1,f2)||(f1.length<=2&&f2[0]===f1[0])||(f2.length<=2&&f1[0]===f2[0])||rec.fw.some(w=>w.length>1&&s.fw.includes(w));
+    return lastHit&&firstHit;
+  });
+  if(sim.length===1) return {list:sim,how:'similar'};
+  // every Amplify word found somewhere in the Canvas name (handles swapped first and last)
+  const all=students.filter(s=>{const w=[...s.lw,...s.fw]; const mine=[...rec.lw,...rec.fw].filter(x=>x.length>1); return mine.length&&mine.every(x=>w.includes(x));});
+  if(all.length===1) return {list:all,how:'similar'};
+  return {list:sim.length?sim:all,how:'none'};
+}
+function linkStudents(canvas,amps,manual){
+  const byKey=new Map();
+  amps.forEach(a=>a.recs.forEach(r=>{ if(!byKey.has(r.key)) byKey.set(r.key,{key:r.key,name:r.name,lw:r.lw,fw:r.fw,files:0}); byKey.get(r.key).files++; }));
+  const people=[...byKey.values()];
+  const link=new Map(); // amplify key -> canvas row or -1
+  people.forEach(p=>{
+    const m=manual[p.key];
+    if(m!==undefined){
+      if(m==='') { p.how='skip'; link.set(p.key,-1); return; }
+      const s=canvas.students.find(s=>s.login===m);
+      if(s){ p.how='chosen'; p.row=s.row; link.set(p.key,s.row); return; }
+    }
+    const c=candidates(p,canvas.students);
+    p.how=c.how; p.cands=c.list;
+    if(c.how!=='none'){ p.row=c.list[0].row; link.set(p.key,p.row); } else link.set(p.key,-1);
+  });
+  return {people,link};
+}
+
+/* Best record per Canvas student for one activity */
+function recordsFor(amp,link){
+  const best=new Map(), order={'Complete':3,'Incomplete':2,'Not started':1};
+  amp.recs.forEach(r=>{
+    const row=link.get(r.key); if(row==null||row<0) return;
+    const cur=best.get(row);
+    if(!cur||r.pct>cur.pct||(r.pct===cur.pct&&(order[r.status]||0)>(order[cur.status]||0))) best.set(row,{...r,dupes:cur?(cur.dupes||1)+1:1});
+    else cur.dupes=(cur.dupes||1)+1;
+  });
+  return best;
+}
+function fractionOf(rec,mode){
+  if(mode==='tier') return rec.status==='Complete'?1:rec.status==='Incomplete'?0.7:0;
+  return Math.max(0,Math.min(100,rec.pct))/100;
+}
+function computeActivity(amp,col,canvas,link,opts){
+  const pts=parseFloat(col.points), best=recordsFor(amp,link), results=new Map();
+  let filled=0, none=0, held=0, kept=0, zeros=0, excused=0;
+  canvas.students.forEach(s=>{
+    const existing=((canvas.rows[s.row]||[])[col.index]||'').trim();
+    if(/^ex$/i.test(existing)){results.set(s.row,{state:'excused',status:'Excused',existing,reason:'The student is excused (EX) in Canvas for this assignment, so EX is kept.',action:'Nothing to do if the excusal is intended.'});excused++;return;}
+    const rec=best.get(s.row);
+    let frac, info;
+    if(!rec){
+      if(!opts.missing){results.set(s.row,{state:'none',status:'No Amplify record',existing,reason:'No student in this Amplify file is matched to this Canvas student.',action:'Check the Match students section, or whether the student joined the Amplify class. The Canvas cell is left untouched.'});none++;return;}
+      frac=0; info='No Amplify record, 0 entered because that option is on.';
+    } else {
+      frac=fractionOf(rec,opts.mode);
+      info='Amplify: '+rec.status+', '+rec.pct+'% of screens'+(rec.worked!==''?' ('+rec.worked+' of '+rec.total+')':'')+(rec.name!==s.name?'. Amplify name: '+rec.name:'')+(rec.dupes>1?'. Best of '+rec.dupes+' Amplify records.':'.');
+      if(frac===0&&rec.status==='Not started'&&!opts.zero&&!(existing!==''&&parseFloat(existing)===0)){results.set(s.row,{state:'held',status:'0 held',existing,info,reason:'The student has not started the activity, and the option to enter 0 is off.',action:'Turn on the option to enter 0 once the activity is past due, or enter 0 by hand in Canvas.'});held++;return;}
+    }
+    const score=Math.round(frac*pts*100)/100;
+    const exNum=parseFloat(existing), same=existing!==''&&isFinite(exNum)&&Math.abs(exNum-score)<0.005;
+    if(!opts.overwrite&&existing!==''&&!same){results.set(s.row,{state:'kept',status:'Existing score kept',score,existing,info,reason:'Canvas already has '+existing+' and overwrite is off, so it is kept. Amplify would give '+score.toFixed(2)+'.',action:'Turn on overwrite if the Amplify grade should replace it.'});kept++;return;}
+    results.set(s.row,{state:'ok',score,existing,info,changed:!same});
+    filled++; if(score===0) zeros++;
+  });
+  return {results,filled,none,held,kept,zeros,excused};
+}
+
+/* Higher is a better Canvas column; -Infinity when the section number or name does not fit */
+function columnScore(amp,col){
+  if(amp.nums.length&&!amp.nums.every(n=>col.nums.includes(n))) return -Infinity;
+  const hit=amp.words.filter(w=>col.words.includes(w)).length;
+  if(!amp.nums.length&&hit<Math.max(1,Math.ceil(amp.words.length*0.6))) return -Infinity;
+  const h=col.words.join(' ');
+  let sc=8+hit;
+  if(/\b(amplify|desmos)\b/.test(h)) sc+=4;
+  if(/activit|classwork|class work|in class|participation|lesson/.test(h)) sc+=2;
+  if(/webwork|homework|\bhw\b|quiz|exam|test|upload|written|project|milestone/.test(h)) sc-=6;
+  sc-=col.nums.filter(n=>!amp.nums.includes(n)).length;
+  return sc;
+}
+
+function buildReport(canvas,assignments,people){
+  const iSec=canvas.hdr.findIndex(h=>h.trim().toLowerCase()==='section');
+  const sec=s=>iSec>=0?(canvas.rows[s.row][iSec]||''):'';
+  const order={'0 held':1,'Existing score kept':2,'No Amplify record':3,'Excused':4,'Matched by similar name':5,'Not matched':6};
+  const rows=[];
+  assignments.forEach(a=>canvas.students.forEach(s=>{
+    const r=a.calc.results.get(s.row); if(!r||!r.status) return;
+    rows.push([a.amp.title,r.status,s.name,s.login,sec(s),r.reason,r.action,r.info||'',r.existing||'']);
+  }));
+  people.forEach(p=>{
+    if(p.how==='similar'){const s=canvas.students.find(x=>x.row===p.row); rows.push(['All activities','Matched by similar name',s?s.name:'',s?s.login:'',s?sec(s):'','Amplify name '+p.name+' was matched to this Canvas student by a similar name.','Confirm in Match students, or choose the right Canvas student there.',p.name,'']);}
+    if(p.how==='none') rows.push(['All activities','Not matched','','','','Amplify name '+p.name+' does not match any Canvas student in this export.','Choose the Canvas student in Match students, or ignore if the student is in another section.',p.name,'']);
+  });
+  rows.sort((x,y)=>String(x[0]).localeCompare(String(y[0]),undefined,{numeric:true})||order[x[1]]-order[y[1]]||String(x[2]).localeCompare(String(y[2])));
+  return {count:rows.length,csv:'﻿'+toCSV([['Activity','Status','Student','SIS Login ID','Section','Reason','What to do','Amplify detail','Current Canvas value'],...rows])};
+}
+function buildOutput(canvas,assignments){
+  const rows=canvas.rows.map(r=>r.slice());
+  assignments.forEach(a=>a.calc.results.forEach((res,rowIdx)=>{
+    if(res.state!=='ok') return;
+    const row=rows[rowIdx]; while(row.length<=a.col.index) row.push('');
+    row[a.col.index]=res.score===0?'0':res.score.toFixed(2);
+  }));
+  return toCSV(rows);
+}
+/* ===== end core logic ===== */
+
+/* ===== UI ===== */
+const state={canvas:null,canvasName:'',amps:[],choice:{}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function load(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+const remembered=load('amplify.columns')||{};
+const manual=load('amplify.names')||{};
+
+/* Embedded Math Gym TAs, shared with the WeBWorK export pages */
+const TA_KEY='mathgym.tas';
+function taLogins(){ try{ const v=JSON.parse(localStorage.getItem(TA_KEY)||'[]'); return new Set(Array.isArray(v)?v.map(x=>String(x).toLowerCase()):[]); }catch(e){ return new Set(); } }
+function saveTAs(set){ try{ localStorage.setItem(TA_KEY,JSON.stringify([...set])); }catch(e){} }
+function applyTAs(){
+  if(!state.canvas) return;
+  if(!state.canvas.all) state.canvas.all=state.canvas.students.slice();
+  const tas=taLogins();
+  state.canvas.students=state.canvas.all.filter(s=>!tas.has(String(s.login||'').toLowerCase()));
+  state.canvas.taCount=state.canvas.all.length-state.canvas.students.length;
+}
+function renderTAs(){
+  const panel=$('taPanel');
+  if(!state.canvas){ panel.hidden=true; return; }
+  panel.hidden=false;
+  const tas=taLogins();
+  const marked=state.canvas.all.filter(s=>s.login&&tas.has(s.login));
+  const others=state.canvas.all.filter(s=>s.login&&!tas.has(s.login)).sort((a,b)=>a.name.localeCompare(b.name));
+  $('taPick').innerHTML='<option value="">Mark a student as an embedded TA…</option>'+others.map(s=>`<option value="${esc(s.login)}">${esc(s.name)} (${esc(s.login)})</option>`).join('');
+  $('taList').innerHTML=marked.length?marked.map(s=>`<span class="tachip">${esc(s.name)} <span class="talogin">${esc(s.login)}</span><button type="button" data-untag="${esc(s.login)}" aria-label="Remove ${esc(s.name)} as a TA">×</button></span>`).join(''):'<span class="hint" style="margin:0">No TAs marked in this export.</span>';
+  document.querySelectorAll('[data-untag]').forEach(b=>b.addEventListener('click',()=>{const t=taLogins(); t.delete(b.dataset.untag.toLowerCase()); saveTAs(t); taChanged();}));
+}
+function taChanged(){ applyTAs(); refreshStatus(); render(); }
+
+async function readFile(f){
+  const buf=await f.arrayBuffer();
+  try{ return new TextDecoder('utf-8',{fatal:true}).decode(buf); }
+  catch(e){ return new TextDecoder('windows-1252').decode(buf); }
+}
+function tidy(h){return String(h).replace(/â€“/g,'–').replace(/â€”/g,'—').replace(/â€™/g,'’').replace(/Ã©/g,'é').replace(/Ã±/g,'ñ');}
+function wireDrop(dropId,inputId,handler){
+  const d=$(dropId), inp=$(inputId);
+  ['dragenter','dragover'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.add('hover');}));
+  ['dragleave','drop'].forEach(e=>d.addEventListener(e,()=>d.classList.remove('hover')));
+  d.addEventListener('drop',ev=>{ev.preventDefault();handler([...ev.dataTransfer.files]);});
+  inp.addEventListener('change',()=>{handler([...inp.files]);inp.value='';});
+}
+function setStatus(id,text,err){const el=$(id);el.textContent=text;el.classList.toggle('err',!!err);el.closest('.drop').classList.toggle('done',!err&&!!text);}
+function detectType(rows){
+  const h0=(rows[0]||[]).map(x=>x.trim().toLowerCase());
+  if(h0.includes('sis login id')&&(h0.includes('student')||h0.includes('lastname')||h0.includes('last name'))) return 'canvas';
+  if(detectAmplify(rows)) return 'amplify';
+  return null;
+}
+function refreshStatus(){
+  const dc=$('dropCanvas');
+  if(state.canvas){ dc.classList.remove('next'); setStatus('stCanvas',state.canvasName+', '+state.canvas.students.length+' students'+(state.canvas.taCount?', '+state.canvas.taCount+' TA skipped':'')); }
+  else if(state.awaitingNext){ setStatus('stCanvas',''); dc.classList.add('next'); $('stCanvas').textContent="Add the next section's Canvas export"; }
+  else { dc.classList.remove('next'); setStatus('stCanvas',''); }
+  setStatus('stAmp',state.amps.length?state.amps.length+' activit'+(state.amps.length===1?'y':'ies')+' loaded':'');
+  if(state.amps.length&&state.ampKept){ const k=document.createElement('span'); k.className='kept'; k.textContent=' (kept from the last section)'; $('stAmp').appendChild(k); }
+  $('ampList').innerHTML=state.amps.length?'<div class="filelist">'+state.amps.map((a,i)=>`<span class="tachip">${esc(a.title)} <span class="talogin">${a.recs.length} students</span><button type="button" data-rmamp="${i}" aria-label="Remove ${esc(a.title)}">×</button></span>`).join('')+'</div>':'';
+  document.querySelectorAll('[data-rmamp]').forEach(b=>b.addEventListener('click',()=>{state.amps.splice(+b.dataset.rmamp,1); refreshStatus(); render();}));
+}
+async function ingest(files,boxId){
+  const errs=[], moved=[];
+  const boxType={stCanvas:'canvas',stAmp:'amplify'}[boxId];
+  for(const f of files){
+    try{
+      const rows=parseCSV(await readFile(f)); const t=detectType(rows);
+      if(!t) throw new Error(f.name+' was not recognized as a Canvas gradebook export or an Amplify completion file.');
+      if(t!==boxType) moved.push(f.name);
+      if(t==='canvas'){state.canvas=parseCanvas(rows);state.canvasName=f.name;state.awaitingNext=false;applyTAs();}
+      else{
+        const a=parseAmplify(rows,f.name);
+        const i=state.amps.findIndex(x=>x.title===a.title);
+        if(i>=0) state.amps[i]=a; else state.amps.push(a);
+        delete state.choice[a.title]; state.ampKept=false;
+      }
+    }catch(e){errs.push(e.message);}
+  }
+  refreshStatus();
+  if(errs.length||moved.length){
+    const el=$(boxId); el.textContent=[...errs,...(moved.length?['Sorted into the other box automatically: '+moved.join('; ')]:[])].join(' ');
+    el.classList.toggle('err',!!errs.length);
+  }
+  render();
+}
+wireDrop('dropCanvas','inCanvas',f=>ingest(f,'stCanvas'));
+wireDrop('dropAmp','inAmp',f=>ingest(f,'stAmp'));
+function clearPage(keepAmp){
+  const keep=keepAmp&&state.amps.length>0;
+  state.canvas=null; state.canvasName=''; state.choice={}; state.assignments=[];
+  if(!keep) state.amps=[];
+  state.ampKept=keep; state.awaitingNext=keep;
+  ['stCanvas','stAmp'].forEach(id=>{const el=$(id); el.textContent=''; el.classList.remove('err'); el.closest('.drop').classList.remove('done','hover','next');});
+  $('dlMsg').textContent=''; $('dlMsg').className='msg';
+  refreshStatus(); render();
+  document.querySelector('.drops').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('taPick').addEventListener('change',e=>{const v=e.target.value; if(!v) return; const t=taLogins(); t.add(v.toLowerCase()); saveTAs(t); taChanged();});
+document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>clearPage(false)));
+document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>clearPage(true)));
+['optOverwrite','optZero','optMissing'].forEach(id=>{
+  const v=load('amplify.'+id); if(v!==null) $(id).checked=v;
+  $(id).addEventListener('change',()=>{save('amplify.'+id,$(id).checked);render();});
+});
+const savedMode=load('amplify.mode');
+if(savedMode){const r=document.querySelector(`input[name=mode][value="${savedMode}"]`); if(r) r.checked=true;}
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{save('amplify.mode',r.value);render();}));
+
+function rankedColumns(amp){
+  return state.canvas.columns.map(c=>({c,sc:columnScore(amp,c)})).filter(x=>x.sc>-Infinity).sort((a,b)=>b.sc-a.sc);
+}
+function defaultColumn(amp){
+  const rem=remembered[amp.title];
+  if(rem!==undefined){ if(rem==='') return -1; const c=state.canvas.columns.find(c=>c.header===rem); if(c) return c.index; }
+  const r=rankedColumns(amp);
+  if(!r.length||r[0].sc<8) return -1;
+  if(r.length>1&&r[1].sc===r[0].sc) return -1; // a tie needs a person to choose
+  return r[0].c.index;
+}
+
+function renderMatches(linked){
+  const list=linked.people.filter(p=>p.how!=='exact').sort((a,b)=>({none:0,similar:1,chosen:2,skip:3}[a.how]-{none:0,similar:1,chosen:2,skip:3}[b.how])||a.name.localeCompare(b.name));
+  const used=new Set([...linked.link.values()].filter(r=>r>=0));
+  const unmatchedCanvas=state.canvas.students.filter(s=>!used.has(s.row));
+  let html='';
+  if(!list.length) html+='<p class="msg good">Every Amplify student matched a Canvas student exactly.</p>';
+  else{
+    const opts=(p)=>{
+      const cands=new Set((p.cands||[]).map(s=>s.row));
+      const sorted=[...state.canvas.students].sort((a,b)=>(cands.has(b.row)-cands.has(a.row))||a.name.localeCompare(b.name));
+      return `<option value="__none"${p.how==='none'?' selected':''}>Not matched</option><option value="__skip"${p.how==='skip'?' selected':''}>Not in this course (ignore)</option>`+
+        sorted.map(s=>`<option value="${esc(s.login)}"${p.row===s.row&&p.how!=='none'&&p.how!=='skip'?' selected':''}>${esc(s.name)}${s.login?' ('+esc(s.login)+')':''}${cands.has(s.row)?' ★':''}</option>`).join('');
+    };
+    const label={none:'<span class="pill bad">Not matched</span>',similar:'<span class="pill flag">Similar name, please confirm</span>',chosen:'<span class="pill ok">Chosen by you</span>',skip:'<span class="pill">Ignored</span>'};
+    html+='<div class="tablewrap"><table><thead><tr><th>Amplify name</th><th>Canvas student</th><th>Match</th></tr></thead><tbody>'+
+      list.map(p=>`<tr><td><strong>${esc(p.name)}</strong></td><td><select data-person="${esc(p.key)}" aria-label="Canvas student for ${esc(p.name)}">${opts(p)}</select></td><td>${label[p.how]}${p.how==='similar'?` <button class="reset tiny" type="button" data-confirm="${esc(p.key)}">Confirm</button>`:''}</td></tr>`).join('')+
+      '</tbody></table></div><p class="hint" style="margin:8px 0 0">★ marks likely Canvas students. Students marked Not matched get no grade from Amplify.</p>';
+  }
+  if(unmatchedCanvas.length) html+=`<div class="issues"><strong>Canvas students with no Amplify match (${unmatchedCanvas.length})</strong><ul><li>${unmatchedCanvas.map(s=>esc(s.name)).join('; ')}</li></ul></div>`;
+  $('matches').innerHTML=html;
+  document.querySelectorAll('select[data-person]').forEach(sel=>sel.addEventListener('change',()=>{
+    const k=sel.dataset.person;
+    if(sel.value==='__none') delete manual[k];
+    else manual[k]=sel.value==='__skip'?'':sel.value;
+    save('amplify.names',manual); render();
+  }));
+  document.querySelectorAll('[data-confirm]').forEach(b=>b.addEventListener('click',()=>{
+    const p=linked.people.find(x=>x.key===b.dataset.confirm); const s=state.canvas.students.find(x=>x.row===p.row);
+    if(s){manual[p.key]=s.login; save('amplify.names',manual); render();}
+  }));
+}
+
+function render(){
+  renderTAs();
+  const opts={overwrite:$('optOverwrite').checked,zero:$('optZero').checked,missing:$('optMissing').checked,mode:document.querySelector('input[name=mode]:checked').value};
+  if(!state.canvas||!state.amps.length){
+    const m=state.amps.length&&!state.canvas?"Add the next section's Canvas export.":'Add a Canvas export and at least one Amplify file.';
+    $('matches').innerHTML='<p class="empty">'+m+'</p>';
+    $('sets').innerHTML='<p class="empty">'+m+'</p>';
+    $('preview').innerHTML='<p class="empty">Grades appear here once an activity is matched to a column.</p>';
+    $('legend').hidden=true; $('issues').innerHTML=''; $('btnDownload').disabled=true; $('btnReport').disabled=true; return;
+  }
+  const linked=linkStudents(state.canvas,state.amps,manual);
+  renderMatches(linked);
+  const assignments=[], issues=[], used={};
+  let html='<div class="tablewrap"><table><thead><tr><th>Amplify activity</th><th>Canvas column (output)</th><th>Result</th></tr></thead><tbody>';
+  state.amps.forEach(amp=>{
+    if(state.choice[amp.title]===undefined) state.choice[amp.title]=defaultColumn(amp);
+    const colObj=state.canvas.columns.find(c=>c.index===state.choice[amp.title])||null;
+    let calc=null;
+    if(colObj){
+      const pts=parseFloat(colObj.points);
+      if(!(pts>0)) issues.push(`${esc(amp.title)}: the chosen column ${esc(tidy(colObj.header))} has no points possible in Canvas, so nothing can be written to it.`);
+      else{
+        if(/webwork|homework|quiz|exam|test|upload|written|project|milestone/i.test(colObj.header)) issues.push(`${esc(amp.title)}: the chosen column (${esc(tidy(colObj.header))}) does not look like an Amplify activity column. Check that it is the right one.`);
+        calc=computeActivity(amp,colObj,state.canvas,linked.link,opts);
+        assignments.push({amp,col:colObj,calc}); used[colObj.index]=(used[colObj.index]||0)+1;
+      }
+    }
+    const ranked=rankedColumns(amp).map(x=>x.c);
+    const o=c=>`<option value="${c.index}"${colObj&&c.index===colObj.index?' selected':''}>${esc(tidy(c.header))}${c.points?' ('+esc(c.points)+' pts)':''}</option>`;
+    const colOpts='<option value="-1">Do not fill</option>'
+      +(ranked.length?`<optgroup label="Columns named like this activity">${ranked.map(o).join('')}</optgroup>`:'')
+      +`<optgroup label="Other grade columns">${state.canvas.columns.filter(c=>!ranked.includes(c)).map(o).join('')}</optgroup>`;
+    let res='';
+    if(!colObj) res='<span class="pill">Not filled</span>';
+    else if(calc){
+      res=`<span class="pill ok">${calc.filled} students</span>`;
+      if(calc.zeros) res+=` <span class="pill">${calc.zeros} zero${calc.zeros===1?'':'s'}</span>`;
+      if(calc.held) res+=` <span class="pill flag">${calc.held} held</span>`;
+      if(calc.none) res+=` <span class="pill flag">${calc.none} no record</span>`;
+      if(calc.kept) res+=` <span class="pill flag">${calc.kept} existing kept</span>`;
+      if(calc.excused) res+=` <span class="pill flag">${calc.excused} excused</span>`;
+    }
+    html+=`<tr><td><strong>${esc(amp.title)}</strong><div class="sub">${amp.recs.length} Amplify students</div></td>
+      <td><select data-col="${esc(amp.title)}" aria-label="Canvas column for ${esc(amp.title)}">${colOpts}</select></td>
+      <td>${res}</td></tr>`;
+  });
+  html+='</tbody></table></div>';
+  $('sets').innerHTML=html;
+
+  Object.entries(used).forEach(([c,n])=>{if(n>1) issues.unshift(`Two or more activities are pointed at the same column: ${esc(tidy(state.canvas.hdr[c]))}. Choose a different column for one of them.`);});
+  const conflict=Object.values(used).some(n=>n>1);
+  const unmatched=linked.people.filter(p=>p.how==='none'), similar=linked.people.filter(p=>p.how==='similar');
+  if(similar.length) issues.push(`${similar.length} student${similar.length===1?' was':'s were'} matched by a similar name. Confirm them in Match students.`);
+  if(unmatched.length) issues.push(`${unmatched.length} Amplify student${unmatched.length===1?' is':'s are'} not matched to Canvas and will get no grade: ${unmatched.map(p=>esc(p.name)).join('; ')}`);
+  $('issues').innerHTML=issues.length?`<div class="issues"><strong>Check before importing</strong><ul>${issues.map(i=>'<li>'+i+'</li>').join('')}</ul></div>`:'';
+
+  document.querySelectorAll('select[data-col]').forEach(s=>s.addEventListener('change',()=>{
+    const k=s.dataset.col; state.choice[k]=+s.value;
+    const c=state.canvas.columns.find(c=>c.index===+s.value);
+    remembered[k]=c?c.header:''; save('amplify.columns',remembered); render();
+  }));
+
+  if(!assignments.length){
+    $('preview').innerHTML='<p class="empty">Grades appear here once an activity is matched to a column.</p>';
+    $('legend').hidden=true;
+  }else{
+    let p='<div class="tablewrap preview"><table><thead><tr><th>Student</th>'+assignments.map(a=>`<th class="set">${esc(a.amp.title)}<div style="font-weight:400">out of ${esc(a.col.points)}</div></th>`).join('')+'</tr></thead><tbody>';
+    state.canvas.students.forEach(s=>{
+      p+=`<tr><td class="name">${esc(s.name)}</td>`;
+      assignments.forEach(a=>{
+        const r=a.calc.results.get(s.row)||{state:'none',reason:''};
+        if(r.state==='none') p+=`<td class="c c-none" title="${esc(r.reason)}">no record</td>`;
+        else if(r.state==='excused') p+=`<td class="c c-ex" title="${esc(r.reason)}">EX</td>`;
+        else if(r.state==='held') p+=`<td class="c c-held" title="${esc(r.info+' '+r.reason)}">0 held</td>`;
+        else if(r.state==='kept') p+=`<td class="num c c-kept" title="${esc(r.reason)}">${esc(r.existing)}</td>`;
+        else {
+          const k=r.score===0?'zero':r.changed?'bk':'ok';
+          const t=r.info+' '+(r.changed?'Canvas now has '+(r.existing||'nothing')+'.':'Same as Canvas.');
+          p+=`<td class="num${k==='ok'?'':' c c-'+k}" title="${esc(t)}">${r.score===0?'0':r.score.toFixed(2)}</td>`;
+        }
+      });
+      p+='</tr>';
+    });
+    p+='</tbody></table></div>';
+    $('preview').innerHTML=p; $('legend').hidden=false;
+  }
+  state.assignments=assignments; state.people=linked.people;
+  $('btnReport').disabled=!assignments.length;
+  const nothing=!assignments.some(a=>a.calc.filled);
+  $('btnDownload').disabled=!assignments.length||conflict||nothing;
+  $('dlMsg').textContent=conflict?'Fix the duplicate column choice to enable the download.':'';
+  $('dlMsg').className='msg'+(conflict?' err':'');
+}
+
+let downloadsP=null;
+try{ if(window.claude&&window.claude.use) downloadsP=window.claude.use('downloads'); }catch(e){}
+async function saveFile(name,data,extra){
+  const msg=$('dlMsg');
+  let dl=null; try{dl=downloadsP?await downloadsP:null;}catch(e){}
+  if(dl){
+    try{await dl.save({filename:name,data}); msg.textContent='Saved '+name+'.'+(extra||''); msg.className='msg good';}
+    catch(e){ msg.className='msg'+(e&&e.code==='declined'?'':' err'); msg.textContent=e&&e.code==='declined'?'Download cancelled.':'The download could not be completed ('+(e&&e.code||'error')+').'; }
+    return;
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));
+  a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  msg.textContent='Downloaded '+name+'.'+(extra||''); msg.className='msg good';
+}
+$('btnReport').addEventListener('click',()=>{
+  const r=buildReport(state.canvas,state.assignments,state.people);
+  if(!r.count){ $('dlMsg').textContent='Nothing to report: every student in the chosen activities was filled.'; $('dlMsg').className='msg good'; return; }
+  saveFile(state.canvasName.replace(/\.csv$/i,'')+'_amplify_report.csv',r.csv,` ${r.count} row${r.count===1?'':'s'} to review.`);
+});
+$('btnDownload').addEventListener('click',()=>{
+  saveFile(state.canvasName.replace(/\.csv$/i,'')+'_amplify_filled.csv',buildOutput(state.canvas,state.assignments));
+});
+</script>
+</body>
+</html>

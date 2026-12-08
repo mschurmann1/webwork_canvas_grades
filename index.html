@@ -60,10 +60,10 @@ h1{font-size:1.9rem;line-height:1.2;margin:0 0 8px;color:var(--navy);font-weight
 <body>
 <main>
   <h1>WeBWorK to Canvas homework grades</h1>
-  <p class="lede">Choose the export that matches how your course grades homework.</p>
+  <p class="lede">Choose the export that matches how your course grades homework and class activities.</p>
   <section class="privacy" aria-labelledby="privTitle">
     <h2 id="privTitle"><span aria-hidden="true">🔒</span> Student data stays on your computer</h2>
-    <p>These tools run entirely in your web browser. Your Canvas, rubric and WeBWorK files are never uploaded, and no student data is sent to or stored on a server, including GitHub.</p>
+    <p>These tools run entirely in your web browser. Your Canvas, rubric, WeBWorK and Amplify files are never uploaded, and no student data is sent to or stored on a server, including GitHub.</p>
     <details>
       <summary>How it works</summary>
       <ul>
@@ -71,6 +71,7 @@ h1{font-size:1.9rem;line-height:1.2;margin:0 0 8px;color:var(--navy);font-weight
         <li><strong>Nothing is sent anywhere.</strong> The pages contain no code that sends data to GitHub or any other service. The only outside request loads the page font from Google Fonts, and it carries no student information.</li>
         <li><strong>Results are saved to your computer.</strong> The Canvas import file and the report are created in your browser and saved to your Downloads folder.</li>
         <li><strong>The Rubric Toolbar works inside Canvas.</strong> It reads rubric ratings through Canvas with your own Canvas login and saves the export to your computer.</li>
+        <li><strong>The Amplify Completion Check works inside Amplify.</strong> It reads the teacher dashboard you already have open and saves the completion file to your computer.</li>
         <li><strong>Downloaded files are student records.</strong> Handle them like any gradebook export: keep them on university devices and delete them when no longer needed.</li>
       </ul>
     </details>
@@ -97,8 +98,19 @@ h1{font-size:1.9rem;line-height:1.2;margin:0 0 8px;color:var(--navy);font-weight
       </ul>
       <span class="go">Open WeBWorK Only Export</span>
     </a>
+    <a class="choice" href="amplify-export.html">
+      <h2>Amplify Completion Export</h2>
+      <p>For Amplify (Desmos Classroom) activities graded on completion. Grades can be the true percent of screens worked, or 100% for Complete, 70% for Incomplete and 0% for Not started.</p>
+      <h3>Files you will need</h3>
+      <ul>
+        <li>Canvas gradebook export</li>
+        <li>Amplify completion files, one per activity</li>
+      </ul>
+      <span class="go">Open Amplify Completion Export</span>
+    </a>
   </div>
   <p class="note">The WeBWorK Written Work Export reads rubric files created by the Rubric Toolbar userscript. <a href="rubric-export-setup.html">Set up Tampermonkey and the Rubric Toolbar</a> before using it for the first time.</p>
+  <p class="note">The Amplify Completion Export reads files created by the Amplify Completion Check userscript. With Tampermonkey installed, <a href="amplify-completion-check.user.js">install the Amplify Completion Check</a> before using it for the first time.</p>
 </main>
 </body>
 </html>
