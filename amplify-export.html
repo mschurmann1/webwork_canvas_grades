@@ -231,6 +231,7 @@ button.reset.tiny{font-size:.78rem;padding:3px 9px;margin-left:6px}
       <legend>How should completion become a grade?</legend>
       <label><input type="radio" name="mode" value="true" checked> <span><strong>True completion</strong>: the percent of screens worked, for example 66.7%</span></label>
       <label><input type="radio" name="mode" value="tier"> <span><strong>Completion tiers</strong>: Complete 100%, Incomplete 70%, Not started 0%</span></label>
+      <label><input type="radio" name="mode" value="attend"> <span><strong>Attendance</strong>: full credit for any work, 0 for none, so 1 in a column worth 1 or 100 in a column worth 100</span></label>
     </fieldset>
     <p class="hint">Each activity is paired with the Canvas column that shares its section number and name. The grade is written as points out of the column's points possible, so a column worth 10 points gets 6.67 for 66.7%.</p>
     <div id="sets"><p class="empty">Add a Canvas export and an Amplify file to see the activities.</p></div>
@@ -242,7 +243,7 @@ button.reset.tiny{font-size:.78rem;padding:3px 9px;margin-left:6px}
     <div id="issues"></div>
     <details class="formula">
       <summary>How the grade is calculated</summary>
-      <p><strong>True completion</strong> uses the Percent column of the Amplify file, the share of counted screens the student worked. <strong>Completion tiers</strong> uses the Status column: Complete gives 100%, Incomplete gives 70%, and Not started gives 0%. Either percent is multiplied by the Canvas column's points possible and rounded to two decimals.</p>
+      <p><strong>True completion</strong> uses the Percent column of the Amplify file, the share of counted screens the student worked. <strong>Completion tiers</strong> uses the Status column: Complete gives 100%, Incomplete gives 70%, and Not started gives 0%. <strong>Attendance</strong> gives 100% to any student who worked at least one counted screen and 0% to a student who has not started. The percent is multiplied by the Canvas column's points possible and rounded to two decimals, so attendance gives 1 in a column worth 1 and 100 in a column worth 100.</p>
       <p>When a student appears more than once for an activity, for example after joining under two accounts, the record with the most work is used. Canvas students with no record in an activity are left untouched unless the last option is on. Any cell already marked EX in Canvas stays EX.</p>
     </details>
   </section>
@@ -428,6 +429,7 @@ function recordsFor(amp,link){
 }
 function fractionOf(rec,mode){
   if(mode==='tier') return rec.status==='Complete'?1:rec.status==='Incomplete'?0.7:0;
+  if(mode==='attend') return (rec.pct>0||rec.status!=='Not started')?1:0;
   return Math.max(0,Math.min(100,rec.pct))/100;
 }
 function computeActivity(amp,col,canvas,link,opts){
