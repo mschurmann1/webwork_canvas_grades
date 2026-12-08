@@ -1,11 +1,12 @@
 // ==UserScript==
 // @name         Canvas: Bulk Rubric Export
 // @namespace    mschurmann
-// @version      1.8
-// @description  From the Gradebook or Assignments page, export rubric scores for many assignments at once (same CSV layout as the SpeedGrader rubric export), bundled into one zip.
-// @match        https://*/courses/*/gradebook*
-// @match        https://*/courses/*/assignments
-// @match        https://*/courses/*/assignments?*
+// @version      1.9
+// @description  From the Gradebook, export rubric scores for many assignments at once (same CSV layout as the SpeedGrader rubric export), bundled into one zip.
+// @match        https://*/courses/*/gradebook
+// @match        https://*/courses/*/gradebook?*
+// @match        https://*/courses/*/gradebook#*
+// @exclude      https://*/courses/*/gradebook/*
 // @require      https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js
 // @downloadURL  https://mschurmann1.github.io/webwork_canvas_grades/canvas-bulk-rubric-export.user.js
 // @updateURL    https://mschurmann1.github.io/webwork_canvas_grades/canvas-bulk-rubric-export.user.js
@@ -15,6 +16,8 @@
 (function () {
   'use strict';
 
+  // Gradebook only: never on SpeedGrader or any other page under /gradebook/.
+  if (!/^\/courses\/\d+\/gradebook\/?$/.test(location.pathname)) return;
   const courseId = (location.pathname.match(/\/courses\/(\d+)/) || [])[1];
   if (!courseId) return;
 
@@ -231,7 +234,7 @@
       zIndex: 99998, padding: '7px 12px', fontSize: '13px',
       fontWeight: '700', color: '#fff', background: '#0c2340', border: 'none',
       borderRadius: '6px', boxShadow: '0 2px 6px rgba(0,0,0,0.25)', cursor: 'pointer',
-      whiteSpace: 'nowrap', alignSelf: 'center',
+      whiteSpace: 'nowrap', alignSelf: 'center', display: 'none',
     }, FLOAT_STYLE);
     document.body.appendChild(btn);
     let inline = false;
@@ -276,6 +279,7 @@
         top: `${r.top + window.scrollY + (r.height - btn.offsetHeight) / 2}px`,
         right: 'auto', bottom: 'auto', marginLeft: '0',
       });
+      btn.style.display = 'inline-block';
       inline = true;
       return true;
     };
@@ -289,7 +293,7 @@
         setInterval(place, 1500);
       } else if (++tries > 30) {
         clearInterval(timer);
-        console.log('[Bulk rubric export] Gradebook menu not found; button stays in the corner');
+        console.log('[Bulk rubric export] Gradebook menu not found; button not shown');
       }
     }, 500);
   }
