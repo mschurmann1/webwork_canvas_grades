@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grading Userscripts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --ink:#17202B; --muted:#5A6676; --line:#D6DCE4;
+  --navy:#0C2340; --orange:#E5541C; --orange-soft:#FDEDE5; --flag:#9A5B00; --flag-bg:#FFF4D6; --ok:#1D6B45;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E151D; --surface:#16202B; --ink:#E6EBF1; --muted:#9AA6B5; --line:#2A3847;
+    --navy:#BFD0E6; --orange:#F47A4A; --orange-soft:#3A2419; --flag:#F2C265; --flag-bg:#382C10; --ok:#6FCF9C;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E151D; --surface:#16202B; --ink:#E6EBF1; --muted:#9AA6B5; --line:#2A3847;
+  --navy:#BFD0E6; --orange:#F47A4A; --orange-soft:#3A2419; --flag:#F2C265; --flag-bg:#382C10; --ok:#6FCF9C;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding:32px 20px 64px}
+.back{display:inline-block;margin-bottom:14px;color:var(--orange);font-weight:600;text-decoration:none;font-size:.9rem}
+.back:hover{text-decoration:underline}
+h1{font-size:1.75rem;line-height:1.2;margin:0 0 6px;color:var(--navy);font-weight:700;letter-spacing:-0.01em}
+.lede{margin:0 0 18px;color:var(--muted);max-width:70ch}
+h2{font-size:1.1rem;margin:0 0 4px;font-weight:600}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px}
+.step > p.hint{margin:0 0 6px;color:var(--muted);font-size:.9rem}
+ol{margin:10px 0 0;padding-left:22px}
+li{margin:10px 0}
+ul{margin:6px 0 0;padding-left:20px}
+ul li{margin:4px 0}
+.ui{font-weight:600;color:var(--navy)}
+a{color:var(--orange)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+figure{margin:10px 0 4px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.note{margin:0 0 18px;padding:12px 14px;background:var(--flag-bg);color:var(--flag);border-radius:8px;font-size:.9rem}
+.codebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 8px}
+button.primary,a.primary{font:inherit;font-weight:600;font-size:.9rem;padding:9px 16px;border-radius:8px;border:0;background:var(--orange);color:#fff;cursor:pointer;text-decoration:none}
+a.secondary{font-weight:600;font-size:.9rem}
+.copied{color:var(--ok);font-size:.88rem;font-weight:600}
+pre{margin:0;max-height:260px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre}
+.update{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:10px;padding:18px 20px;margin:0 0 18px}
+.update h2{color:var(--navy)}
+.update p.what{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.update ol{margin-top:8px}
+.update li{margin:7px 0}
+.update .jump{margin:14px 0 0}
+.update kbd,.updnote kbd{font:600 .82rem ui-monospace,Consolas,monospace;padding:1px 5px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+#newscript{scroll-margin-top:16px}
+#newscript:target{box-shadow:0 0 0 3px var(--orange-soft);border-radius:8px}
+.updnote{margin:10px 0 0;padding:10px 12px;background:var(--orange-soft);border-radius:8px;font-size:.88rem}
+.updnote a{font-weight:600}
+.step .jump{margin:10px 0 4px}
+h3.opt{margin:18px 0 6px;font-size:1rem;color:var(--navy)}
+.jump a.reset{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:8px;font-weight:600;text-decoration:none}
+
+.cards{display:grid;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:10px;padding:20px;scroll-margin-top:16px}
+.card:target{box-shadow:0 0 0 3px var(--orange-soft)}
+.card h2{color:var(--navy);font-size:1.2rem;margin:0 0 2px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.card .vpill{font-size:.78rem;font-weight:600;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.card .where{margin:0 0 10px;color:var(--muted);font-size:.9rem}
+.card h3{margin:14px 0 2px;font-size:.92rem}
+.card p{margin:6px 0}
+.card .actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:14px}
+.card .actions a.link{font-weight:600;font-size:.9rem}
+.first{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:10px;padding:16px 20px;margin:0 0 18px}
+.first h2{color:var(--navy);margin:0 0 4px}
+.first p{margin:4px 0;font-size:.92rem}
+.first ol{margin-top:6px}
+.first li{margin:6px 0}
+.next{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:10px;padding:16px 20px}
+.next h2{color:var(--navy)}
+@media (max-width:600px){main{padding:20px 14px 48px} h1{font-size:1.4rem}}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&larr; All export types</a>
+  <h1>Grading Userscripts</h1>
+  <p class="lede">These Tampermonkey scripts add buttons to Canvas, WeBWorK and Amplify that save the files the export tools read. Install only the ones you need. Each installs with one click and keeps itself up to date.</p>
+
+  <section class="first" aria-labelledby="firstT">
+    <h2 id="firstT">Before you install</h2>
+    <p>Tampermonkey must be set up in your browser first. This is needed once per browser. <a href="tampermonkey-setup.html">Set up Tampermonkey</a></p>
+    <ol>
+      <li>Click a script's <span class="ui">Install</span> button below. A Tampermonkey tab opens showing the script.</li>
+      <li>Click <span class="ui">Install</span> in that tab. If you already have the script, the button says <span class="ui">Update</span> or <span class="ui">Reinstall</span>, and your old copy is replaced.</li>
+      <li>Open the Tampermonkey Dashboard and make sure the script is toggled on, then refresh any pages where you use it.
+        <figure><img src="data:image/png;base64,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" alt="Installed script with its toggle switched on" style="max-width:461px"></figure></li>
+    </ol>
+    <p><strong>Automatic updates.</strong> Tampermonkey checks this site once a day and installs new versions for you. To update right away, click the Extensions icon, then <span class="ui">Tampermonkey</span>, then <span class="ui">Check for userscript updates</span>, or click the script's install button again.</p>
+    <p><strong>Pasted a script in by hand before?</strong> Install it once from its button below. Tampermonkey replaces the pasted copy, and from then on it updates on its own. If a second copy shows up in the Dashboard instead, delete the older one.</p>
+    <p>If clicking an install button only shows the script as text, Tampermonkey is not set up or not allowed to run yet. <a href="tampermonkey-setup.html">Finish the Tampermonkey setup</a>, then try again.</p>
+  </section>
+
+  <div class="cards">
+    <section class="card" id="rubric-toolbar" aria-labelledby="rubric-toolbar-t">
+      <h2 id="rubric-toolbar-t">Rubric Toolbar <span class="vpill" data-ver="rubric-toolbar.user.js">version</span></h2>
+      <p class="where">Runs in Canvas SpeedGrader.</p>
+      <p>Adds Full Credit and Zero Credit buttons that fill the rubric and move to the next student, plus an <span class="ui">Export Rubric Scores</span> button that saves the rubric ratings for the whole class as a .csv file.</p>
+      <h3>How to use it</h3>
+      <ol>
+        <li>Open SpeedGrader for the written or upload assignment.</li>
+        <li>Grade with the rubric as usual, or use <span class="ui">Full Credit</span> and <span class="ui">Zero Credit</span>.</li>
+        <li>Click <span class="ui">Export Rubric Scores</span> to download the class rubric file.
+          <figure><img src="data:image/png;base64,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" alt="Export Rubric Scores button in SpeedGrader" style="max-width:275px"></figure></li></ol>
+      <div class="actions"><a class="primary" href="rubric-toolbar.user.js">Install Rubric Toolbar</a><a class="link" href="written-work.html">Used with the WeBWorK Written Work Export</a></div>
+    </section>
+    <section class="card" id="bulk-rubric-export" aria-labelledby="bulk-rubric-export-t">
+      <h2 id="bulk-rubric-export-t">Bulk Rubric Export <span class="vpill" data-ver="canvas-bulk-rubric-export.user.js">version</span></h2>
+      <p class="where">Runs on the Canvas Grades and Assignments pages.</p>
+      <p>Exports the rubric scores for many assignments at once, in the same layout as the SpeedGrader <span class="ui">Export Rubric Scores</span> button, bundled into one zip. There is no need to open SpeedGrader for each assignment.</p>
+      <h3>How to use it</h3>
+      <ol>
+        <li>Open <span class="ui">Grades</span> (or <span class="ui">Assignments</span>) in your Canvas course.</li>
+        <li>Click <span class="ui">Bulk Rubric Export</span>, next to the Gradebook menu or at the bottom right of the page.</li>
+        <li>Type in the filter box to narrow the list (it starts with <span class="ui">UPLOAD</span> and remembers what you type), then check the assignments or click <span class="ui">Select all shown</span>.</li>
+        <li>Click <span class="ui">Export rubrics as zip</span>. One zip with a rubric file for each assignment downloads to your computer. Unzip it before loading the files.</li>
+      </ol>
+      <div class="actions"><a class="primary" href="canvas-bulk-rubric-export.user.js">Install Bulk Rubric Export</a><a class="link" href="written-work.html">Used with the WeBWorK Written Work Export</a></div>
+    </section>
+    <section class="card" id="webwork-scoring-download" aria-labelledby="webwork-scoring-download-t">
+      <h2 id="webwork-scoring-download-t">WeBWorK Scoring Download <span class="vpill" data-ver="webwork-download-all-scoring-files.user.js">version</span></h2>
+      <p class="where">Runs on the WeBWorK Scoring Tools page.</p>
+      <p>Downloads the scoring files on the page (scr, ful and totals files) together as one zip, instead of clicking each link. The zip is named after the totals file, for example <span class="ui">MAT_1213_009_totals.zip</span>.</p>
+      <h3>How to use it</h3>
+      <ol>
+        <li>In WeBWorK, open <span class="ui">Scoring Tools</span>, select your sets and click <span class="ui">Score selected set(s)</span> as usual. The download links appear only after scoring.</li>
+        <li>In the panel at the top right, check <span class="ui">scr files</span>, <span class="ui">ful files</span> and/or <span class="ui">totals file</span>. Each shows how many are on the page, and your choices are remembered.</li>
+        <li>Click <span class="ui">Download files as zip</span> (the button shows the number of files). The first time, Tampermonkey may ask to allow a small zip library; click Allow.</li>
+        <li>If the button turns red, some files failed, usually because the WeBWorK session expired. Log back in and try again.</li>
+      </ol>
+      <div class="actions"><a class="primary" href="webwork-download-all-scoring-files.user.js">Install WeBWorK Scoring Download</a><a class="link" href="index.html">Used with the WeBWorK exports</a></div>
+    </section>
+    <section class="card" id="amplify-completion-check" aria-labelledby="amplify-completion-check-t">
+      <h2 id="amplify-completion-check-t">Amplify Completion Check <span class="vpill" data-ver="amplify-completion-check.user.js">version</span></h2>
+      <p class="where">Runs on the Amplify (Desmos Classroom) teacher dashboard.</p>
+      <p>Checks each student's completion of an activity against a percent of screens you choose, shows Complete, Incomplete or Not started for every student, and saves a completion file for Canvas.</p>
+      <h3>How to use it</h3>
+      <ol>
+        <li>Open the activity's teacher dashboard and choose the <span class="ui">Summary</span> tab.</li>
+        <li>Click <span class="ui">Check Completion</span> at the bottom right.</li>
+        <li>Set the percent needed for Complete, then click <span class="ui">Download CSV</span>.</li></ol>
+      <div class="actions"><a class="primary" href="amplify-completion-check.user.js">Install Amplify Completion Check</a><a class="link" href="amplify-export.html">Used with the Amplify Completion Export</a></div>
+    </section>
+  </div>
+</main>
+<script>
+/* Show each script's version from the hosted file, so this page stays accurate after updates */
+document.querySelectorAll('[data-ver]').forEach(el=>{
+  fetch(el.dataset.ver,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/@version\s+(\S+)/); el.textContent=m?'version '+m[1]:''; if(!m) el.remove();}).catch(()=>el.remove());
+});
+</script>
+</body>
+</html>
