@@ -279,6 +279,7 @@ details.formula summary{cursor:pointer;color:var(--ink);font-weight:500}
       <button class="reset" type="button" data-reset>Clear everything</button>
       <span class="msg" id="dlMsg"></span>
     </div>
+    <p class="hint" id="fileNameHint" style="margin-top:10px"></p>
     <p class="hint" style="margin-top:12px">The report lists every student who was not filled, by set, with the reason and what to do: partial or missing rubric ratings, 0 held, no WeBWorK record, and rubric names that could not be matched. It opens in Excel and is for your records only, not for importing into Canvas.</p>
     <p class="hint" style="margin-top:8px"><strong>Next section</strong> clears the Canvas export, the rubric exports, and the preview but keeps the WeBWorK scoring files loaded, so only the next section's Canvas export and rubric exports are needed. <strong>Clear everything</strong> removes all files. Either way, your overwrite option and column choices are kept.</p>
   </section>
@@ -555,12 +556,40 @@ function buildOutput(canvas,assignments,opts){
 /* ===== end core logic ===== */
 
 /* ===== UI ===== */
-/* Canvas Upload file name: drop the date and "Grades" prefix Canvas adds, keep the section.
-   2026-11-25T1350_Grades-MAT_1213_009.csv becomes Canvas Upload MAT_1213_009.csv */
-function uploadName(orig){
+const UPLOAD_TOOL='WeBWorK';
+/* Canvas Upload file name, built from the Section column so cross listed shells show real sections.
+   MAT-1023-07A-Fall 2026-College Algebra w/App gives "Canvas Upload <tool> MAT 1023 Section 07".
+   Sections from more than one shell are listed together: MAT 1023 Sections 07 ON1. */
+function parseSection(s){
+  const m=String(s).match(/([A-Za-z]{2,4})\s*[-_ ]?\s*(\d{4})\s*[.\-_ ]\s*([A-Za-z0-9]{1,4})(?![A-Za-z0-9])/);
+  if(!m) return null;
+  let sec=m[3].toUpperCase();
+  const d=sec.match(/^(\d+)[A-Z]$/); if(d) sec=d[1]; // 07A becomes 07
+  return {course:m[1].toUpperCase()+' '+m[2],sec};
+}
+function cleanName(s){return String(s).replace(/[^A-Za-z0-9 ._-]+/g,' ').replace(/\s+/g,' ').trim();}
+function sectionLabel(canvas){
+  if(!canvas||!canvas.hdr) return '';
+  const iSec=canvas.hdr.findIndex(h=>String(h).trim().toLowerCase()==='section');
+  if(iSec<0) return '';
+  const set=new Set();
+  (canvas.students||[]).forEach(s=>String((canvas.rows[s.row]||[])[iSec]||'').split(/\s*,\s*|\s+and\s+/).forEach(v=>{v=v.trim(); if(v) set.add(v);}));
+  const secs=[...set]; if(!secs.length) return '';
+  const parsed=secs.map(parseSection);
+  if(!parsed.every(Boolean)) return secs.length===1?cleanName(secs[0]).slice(0,60):'';
+  const courses=[...new Set(parsed.map(p=>p.course))];
+  const label=courses.map(c=>{
+    const list=[...new Set(parsed.filter(p=>p.course===c).map(p=>p.sec))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    return c+(list.length>1?' Sections ':' Section ')+list.join(' ');
+  }).join(' and ');
+  return label.length<=90?label:'';
+}
+function uploadName(orig,canvas){
+  const label=sectionLabel(canvas);
+  if(label) return 'Canvas Upload '+UPLOAD_TOOL+' '+label+'.csv';
   const base=String(orig||'gradebook').replace(/\.csv$/i,'');
   const m=base.match(/^\d{4}-\d{2}-\d{2}T\d{4}_Grades-(.+)$/);
-  return 'Canvas Upload '+(m?m[1]:base)+'.csv';
+  return 'Canvas Upload '+UPLOAD_TOOL+' '+(m?m[1]:base)+'.csv';
 }
 const state={canvas:null,canvasName:'',ww:[],rb:[],choice:{}};
 const $=id=>document.getElementById(id);
@@ -698,7 +727,8 @@ function render(){
   if(!state.canvas||!state.ww.length){
     $('sets').innerHTML='<p class="empty">'+(state.awaitingNext&&state.ww.length&&!state.canvas?"Add the next section's Canvas export and rubric exports to see the sets.":'Add a Canvas export and at least one WeBWorK file to see the sets.')+'</p>';
     $('preview').innerHTML='<p class="empty">Percentages appear here once a set is matched to a column.</p>';
-    $('legend').hidden=true; $('issues').innerHTML=''; $('btnDownload').disabled=true; $('btnReport').disabled=true; return;
+    $('legend').hidden=true; $('issues').innerHTML=''; $('btnDownload').disabled=true;
+  $('fileNameHint').textContent=state.canvas?'The Canvas import file will be named: '+uploadName(state.canvasName,state.canvas):''; $('btnReport').disabled=true; return;
   }
   const assignments=[], issues=[], used={}, unmatchedAll=new Map(), guessesAll=new Map();
   let html='<div class="tablewrap"><table><thead><tr><th>Set</th><th>Problems</th><th>Rubric file (per problem)</th><th>WeBWorK HW grade column (output)</th><th>Result</th></tr></thead><tbody>';
@@ -801,6 +831,7 @@ function render(){
   }
   state.assignments=assignments; state.opts=opts;
   $('btnDownload').disabled=!assignments.length||conflict;
+  $('fileNameHint').textContent='The Canvas import file will be named: '+uploadName(state.canvasName,state.canvas);
   $('btnReport').disabled=!assignments.length;
   $('dlMsg').textContent=conflict?'Fix the duplicate column choice to enable the download.':'';
   $('dlMsg').className='msg'+(conflict?' err':'');
@@ -832,7 +863,7 @@ $('btnReport').addEventListener('click',()=>{
 });
 $('btnDownload').addEventListener('click',async()=>{
   const out=buildOutput(state.canvas,state.assignments,state.opts);
-  const name=uploadName(state.canvasName);
+  const name=uploadName(state.canvasName,state.canvas);
   const msg=$('dlMsg');
   const note=out.skippedExisting?` ${out.skippedExisting} existing scores were kept.`:'';
   let dl=null; try{dl=downloadsP?await downloadsP:null;}catch(e){}
