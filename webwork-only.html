@@ -473,6 +473,13 @@ function buildOutput(canvas,assignments){
 }
 /* ===== end core logic ===== */
 
+/* Canvas Upload file name: drop the date and "Grades" prefix Canvas adds, keep the section.
+   2026-11-25T1350_Grades-MAT_1213_009.csv becomes Canvas Upload MAT_1213_009.csv */
+function uploadName(orig){
+  const base=String(orig||'gradebook').replace(/\.csv$/i,'');
+  const m=base.match(/^\d{4}-\d{2}-\d{2}T\d{4}_Grades-(.+)$/);
+  return 'Canvas Upload '+(m?m[1]:base)+'.csv';
+}
 /* ===== UI ===== */
 const state={canvas:null,canvasName:'',ww:null,wwName:'',choice:{}};
 const $=id=>document.getElementById(id);
@@ -706,7 +713,7 @@ $('btnReport').addEventListener('click',async()=>{
 });
 $('btnDownload').addEventListener('click',async()=>{
   const csv=buildOutput(state.canvas,state.assignments);
-  const name=state.canvasName.replace(/\.csv$/i,'')+'_filled.csv';
+  const name=uploadName(state.canvasName);
   const msg=$('dlMsg');
   let dl=null; try{dl=downloadsP?await downloadsP:null;}catch(e){}
   if(dl){
