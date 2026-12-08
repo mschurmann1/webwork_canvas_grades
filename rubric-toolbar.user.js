@@ -1,13 +1,13 @@
 // ==UserScript==
 // @name         Rubric Toolbar - Full Credit, Zero Credit, Export
 // @namespace    https://github.com/UCBoulder
-// @description  Unified toolbar with Full Credit, Zero Credit, and Export Rubric Scores buttons for SpeedGrader
+// @description  Full Credit and Zero Credit fill the rubric, then reload the same student so a comment can be added. Use Canvas's Next button to move on. Export Rubric Scores saves the class rubric file.
 // @match        https://*/courses/*/gradebook/speed_grader*
 // @downloadURL  https://mschurmann1.github.io/webwork_canvas_grades/rubric-toolbar.user.js
 // @updateURL    https://mschurmann1.github.io/webwork_canvas_grades/rubric-toolbar.user.js
 // @grant        none
 // @run-at       document-idle
-// @version      1.1.1
+// @version      1.2.0
 // ==/UserScript==
 
 (function() {
@@ -77,20 +77,29 @@
         setTimeout(function() { t.remove(); }, 2100);
     }
 
-    // ---- Move SpeedGrader to the next student; reload only if no Next button can be found ----
-    function goToNextStudent() {
-        var btn = document.querySelector('#next-student-button, [data-testid="next-student-button"]');
-        if (!btn) {
-            btn = Array.prototype.find.call(document.querySelectorAll('button, a'), function(b) {
-                return /next student/i.test((b.getAttribute('aria-label') || '') + ' ' + (b.getAttribute('title') || ''));
-            });
-        }
-        if (btn && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true') {
-            btn.click();
-        } else {
+    // ---- Reload SpeedGrader pinned to the current student ----
+    // Putting student_id in the URL keeps Canvas on this student after the reload,
+    // so the student order is not reset and the Next button continues from here.
+    var FLASH_KEY = 'rubricToolbarFlash';
+    function reloadSameStudent(studentId, message) {
+        try { sessionStorage.setItem(FLASH_KEY, message); } catch(e) {}
+        var url = new URL(window.location.href);
+        url.searchParams.set('student_id', studentId);
+        if (url.href === window.location.href) {
             window.location.reload();
+        } else {
+            window.location.replace(url.href);
         }
     }
+
+    // After the reload, show the saved message once
+    try {
+        var flash = sessionStorage.getItem(FLASH_KEY);
+        if (flash) {
+            sessionStorage.removeItem(FLASH_KEY);
+            setTimeout(function() { toast(flash); }, 1500);
+        }
+    } catch(e) {}
 
     // ---- Apply a rubric assessment picking either max or min points per criterion ----
     var busy = false;
@@ -140,8 +149,7 @@
                     return;
                 }
                 closeMsg();
-                toast((mode === 'full' ? 'Full credit' : 'Zero credit') + ' saved. Moving to the next student.');
-                setTimeout(function() { busy = false; goToNextStudent(); }, 300);
+                reloadSameStudent(studentId, (mode === 'full' ? 'Full credit' : 'Zero credit') + ' saved. Add a comment, then click Next.');
             })
             .catch(function(err) { showMsg('ERROR: ' + err.message); busy = false; });
     }
