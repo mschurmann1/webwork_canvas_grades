@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WeBWorK Class List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --ink:#17202B; --muted:#5A6676; --line:#D6DCE4;
+  --navy:#0C2340; --orange:#E5541C; --orange-soft:#FDEDE5;
+  --flag:#9A5B00; --flag-bg:#FFF4D6; --bad:#B42318; --bad-bg:#FDECEA; --ok:#1D6B45;
+  --zero:#98A2B0; --bk:#1F4E8C; --bk-bg:#E6EEF9;
+  --c-zero-bg:#FCD9D6; --c-zero:#A3170D; --c-kept-bg:#FFD9C2; --c-kept:#A9390B;
+  --c-blank-bg:#FFEFA8; --c-blank:#6E4A00; --c-held-bg:#E7DAFB; --c-held:#5326A0;
+  --c-none-bg:#E3E8EF; --c-none:#4B5664; --c-bk-bg:#CFE0FA; --c-bk:#163F78; --c-ex-bg:#D3F0DF; --c-ex:#145C36;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E151D; --surface:#16202B; --ink:#E6EBF1; --muted:#9AA6B5; --line:#2A3847;
+    --navy:#BFD0E6; --orange:#F47A4A; --orange-soft:#3A2419;
+    --flag:#F2C265; --flag-bg:#382C10; --bad:#F59A8F; --bad-bg:#3A1C19; --ok:#6FCF9C; --zero:#6B7888; --bk:#9CC0F0; --bk-bg:#182C45;
+    --c-zero-bg:#5A1F1A; --c-zero:#FFB4AB; --c-kept-bg:#5A2C12; --c-kept:#FFB98F;
+    --c-blank-bg:#4A3B0C; --c-blank:#FFE07A; --c-held-bg:#3A2A5C; --c-held:#D5BFFF;
+    --c-none-bg:#2A3847; --c-none:#B5C0CD; --c-bk-bg:#1C3A63; --c-bk:#A9CBFF; --c-ex-bg:#163D29; --c-ex:#9BE3B9;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E151D; --surface:#16202B; --ink:#E6EBF1; --muted:#9AA6B5; --line:#2A3847;
+  --navy:#BFD0E6; --orange:#F47A4A; --orange-soft:#3A2419;
+  --flag:#F2C265; --flag-bg:#382C10; --bad:#F59A8F; --bad-bg:#3A1C19; --ok:#6FCF9C; --zero:#6B7888; --bk:#9CC0F0; --bk-bg:#182C45;
+    --c-zero-bg:#5A1F1A; --c-zero:#FFB4AB; --c-kept-bg:#5A2C12; --c-kept:#FFB98F;
+    --c-blank-bg:#4A3B0C; --c-blank:#FFE07A; --c-held-bg:#3A2A5C; --c-held:#D5BFFF;
+    --c-none-bg:#2A3847; --c-none:#B5C0CD; --c-bk-bg:#1C3A63; --c-bk:#A9CBFF; --c-ex-bg:#163D29; --c-ex:#9BE3B9;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1640px;margin:0 auto;padding:32px 32px 64px}
+h1{font-size:1.75rem;line-height:1.2;margin:0 0 6px;color:var(--navy);font-weight:700;letter-spacing:-0.01em}
+.lede{margin:0 0 28px;color:var(--muted);max-width:110ch}
+h2{font-size:1.05rem;margin:0 0 4px;font-weight:600}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px}
+.step > p.hint{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+.drops{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.drop{position:relative;border:1.5px dashed var(--line);border-radius:8px;padding:16px;min-height:118px;transition:border-color .15s,background .15s}
+.drop.hover{border-color:var(--orange);background:var(--orange-soft)}
+.drop.done{border-style:solid;border-color:var(--ok)}
+.drop strong{display:block;font-weight:600}
+.drop .sub{color:var(--muted);font-size:.85rem}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop .status{margin-top:8px;font-size:.85rem;color:var(--ok);word-break:break-word}
+.drop .status.err{color:var(--bad)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+th{background:var(--bg);font-weight:600;color:var(--muted);font-size:.8rem}
+tr:last-child td{border-bottom:0}
+select{font:inherit;font-size:.85rem;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);max-width:340px}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:500}
+.pill.flag{background:var(--flag-bg);color:var(--flag)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.ok{color:var(--ok)}
+.opts{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0 0;font-size:.9rem}
+.opts label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.issues{margin:14px 0 0;padding:12px 14px;background:var(--flag-bg);color:var(--flag);border-radius:8px;font-size:.88rem}
+.issues ul{margin:6px 0 0;padding-left:18px}
+.preview th.set{white-space:normal;min-width:84px;max-width:120px;font-size:.75rem;line-height:1.3}
+.preview td.num{text-align:right}
+.preview td.zero{color:var(--zero)}
+.preview td.flag{background:var(--flag-bg);color:var(--flag)}
+.preview td.bk{background:var(--bk-bg);color:var(--bk)}
+.pill.backup{background:var(--bk-bg);color:var(--bk)}
+.preview td.none{color:var(--zero);text-align:center}
+.preview td.none.flag{background:var(--flag-bg);color:var(--flag);font-size:.78rem}
+.preview td.name{position:sticky;left:0;background:var(--surface);font-weight:500}
+.preview th:first-child{position:sticky;left:0;z-index:1}
+.preview td.c{font-weight:600}
+.c-ok{}
+.c-zero{background:var(--c-zero-bg);color:var(--c-zero)}
+.c-bk{background:var(--c-bk-bg);color:var(--c-bk)}
+.c-kept{background:var(--c-kept-bg);color:var(--c-kept)}
+.c-blank{background:var(--c-blank-bg);color:var(--c-blank)}
+.c-held{background:var(--c-held-bg);color:var(--c-held)}
+.c-none{background:var(--c-none-bg);color:var(--c-none)}
+.c-ex{background:var(--c-ex-bg);color:var(--c-ex)}
+.preview td.c-blank,.preview td.c-held,.preview td.c-none,.preview td.c-ex{text-align:center;font-size:.8rem}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 18px;margin:12px 0 0;font-size:.84rem;color:var(--ink)}
+.legend h3{grid-column:1/-1;margin:6px 0 0;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.legend div{display:flex;align-items:center;gap:10px}
+.chip{display:inline-block;flex:none;white-space:nowrap;min-width:62px;text-align:center;padding:3px 8px;border-radius:5px;font-weight:600;font-size:.8rem;border:1px solid var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+button.primary{font:inherit;font-weight:600;padding:11px 20px;border-radius:8px;border:0;background:var(--orange);color:#fff;cursor:pointer}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+button.reset{font:inherit;font-weight:600;font-size:.88rem;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--navy);cursor:pointer}
+button.reset:hover{border-color:var(--orange);color:var(--orange)}
+.stephead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stephead h2{margin:0}
+.resets{display:flex;flex-wrap:wrap;gap:8px}
+.drop.next{border-style:solid;border-color:var(--orange);background:var(--orange-soft)}
+.drop.next .status{color:var(--orange);font-weight:600}
+.status .kept{color:var(--muted);font-weight:400}
+.msg{font-size:.9rem;color:var(--muted)}
+.msg.err{color:var(--bad)}
+.msg.good{color:var(--ok)}
+.empty{color:var(--muted);font-size:.9rem;margin:0}
+details.formula{margin-top:14px;font-size:.88rem;color:var(--muted)}
+details.formula summary{cursor:pointer;color:var(--ink);font-weight:500}
+.howto{margin:10px 0 16px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.howto details{border-top:1px solid var(--line)}
+.howto details:first-child{border-top:0}
+.howto summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:11px 14px;font-weight:600;font-size:.92rem;background:var(--bg)}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--orange);border-bottom:2px solid var(--orange);transform:rotate(-45deg);transition:transform .15s;flex:none}
+.howto details[open] summary::before{transform:rotate(45deg)}
+.howto summary:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
+.howto .body{padding:4px 16px 14px 34px;font-size:.88rem}
+.howto ol{margin:8px 0 0;padding-left:18px}
+.howto li{margin:4px 0}
+.howto p.note{margin:10px 0 0;color:var(--muted)}
+.howto .ui{font-weight:600;color:var(--navy)}
+.howto a{color:var(--orange);font-weight:600}
+.req{display:flex;gap:12px;align-items:flex-start;margin:0 0 22px;padding:12px 16px;background:var(--flag-bg);color:var(--flag);border:1px solid var(--flag);border-radius:8px;font-size:.9rem;max-width:none}
+.req strong{display:block;color:var(--flag)}
+.req a{color:inherit;font-weight:600}
+.req .ic{font-size:1.1rem;line-height:1.3}
+@media (max-width:600px){main{padding:20px 14px 48px} h1{font-size:1.4rem}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.crumb{margin:0 0 10px;font-size:.88rem}
+.crumb a{color:var(--orange);font-weight:600;text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.mode{border:1px solid var(--line);border-radius:8px;padding:12px 16px 14px;margin:10px 0 16px;display:flex;flex-wrap:wrap;gap:10px 28px}
+.mode legend{font-weight:600;font-size:.92rem;padding:0 6px}
+.mode label{display:flex;gap:8px;align-items:baseline;cursor:pointer;font-size:.9rem}
+.mode label strong{font-weight:600}
+[hidden]{display:none!important}
+.tas{margin:16px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.tas .tahead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.tas select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);max-width:100%}
+.tas .hint{margin:6px 0 0}
+#taList{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tachip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;font-weight:600}
+.tachip .talogin{font-weight:400;color:var(--muted)}
+.tachip button{border:0;background:none;color:var(--muted);font-size:1rem;cursor:pointer;line-height:1;padding:0 4px}
+.tachip button:hover{color:var(--bad)}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+input.sec{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:9em}
+.banner{margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:8px}
+.banner > summary{cursor:pointer;font-weight:600;font-size:.92rem}
+.banner[open] > summary{margin-bottom:8px}
+.banner > summary:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.banner .hint{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+.addrow{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
+.addrow label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:600;color:var(--muted)}
+.addrow input,.paste textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);max-width:100%}
+.paste{margin-top:14px;font-size:.9rem}
+.paste summary{cursor:pointer;font-weight:600;color:var(--orange)}
+.paste .hint{margin:8px 0}
+.paste textarea{box-sizing:border-box;width:100%;margin-bottom:8px}
+textarea:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+#mMsg{margin:10px 0 0}
+#mMsg:empty{display:none}
+button.rm{border:0;background:none;color:var(--orange);font:inherit;font-weight:600;cursor:pointer;padding:0 4px}
+.step > h2{margin-bottom:6px}
+.stephead{margin-bottom:6px}
+.roster{max-height:520px;overflow:auto}
+.roster thead th{position:sticky;top:0;z-index:1}
+.roster input{width:18px;height:18px;accent-color:var(--orange)}
+.roster tr.off td:not(:first-child):not(:last-child){color:var(--zero);text-decoration:line-through}
+</style>
+</head>
+<body>
+<main>
+  <p class="crumb"><a href="index.html">&larr; All export types</a></p>
+  <h1>WeBWorK Class List</h1>
+  <p class="lede">Turn a Canvas gradebook export into the .lst file WeBWorK uses to add students. Add one export or several sections at once. Files are read in your browser and never uploaded anywhere.</p>
+
+  <section class="step">
+    <div class="stephead">
+      <h2>1. Add your students</h2>
+      <button class="reset" type="button" data-reset>Clear everything</button>
+    </div>
+    <div class="howto">
+      <details>
+        <summary>How to get the Canvas gradebook export</summary>
+        <div class="body">
+          <ol>
+            <li>In your Canvas course, open <span class="ui">Grades</span> from the course navigation.</li>
+            <li>Click <span class="ui">Export</span> at the top right of the Gradebook.</li>
+            <li>Choose <span class="ui">Export Entire Gradebook</span>. The .csv file downloads to your computer.</li>
+          </ol>
+          <p class="note">The gradebook can be empty. This page only reads student names, SIS Login IDs and sections, and it ignores grades.</p>
+        </div>
+      </details>
+    </div>
+    <div class="drops">
+      <div class="drop" id="dropCanvas">
+        <strong>Canvas gradebook exports</strong><span class="sub">Drop one or more .csv files here, or click to browse</span>
+        <input type="file" accept=".csv,text/csv" id="inCanvas" multiple aria-label="Canvas gradebook exports">
+        <div class="status" id="stCanvas" role="status"></div>
+      </div>
+    </div>
+    <div id="fileList" class="files"></div>
+    <details class="banner" id="bannerBox">
+      <summary>Optional: add students who are in Banner but not in Canvas</summary>
+      <p class="hint">Most classes can skip this. Use it only if a student on your Banner roster is missing from Canvas. You can also build the whole list this way, without a Canvas export.</p>
+      <form id="addForm" class="addrow" autocomplete="off">
+        <label>Last name<input type="text" id="mLast" maxlength="60"></label>
+        <label>First name<input type="text" id="mFirst" maxlength="60"></label>
+        <label>abc123<input type="text" id="mLogin" maxlength="40" autocapitalize="none" spellcheck="false"></label>
+        <label>Section<input type="text" id="mSec" maxlength="30" class="sec"></label>
+        <button class="reset" type="submit">Add student</button>
+      </form>
+      <details class="paste">
+        <summary>Paste several at once</summary>
+        <p class="hint" id="pasteHelp">Copy the rows from Excel or type one student per line, in this order: last name, first name, abc123, section. For example: Smith, Matt, abc123, 01</p>
+        <textarea id="mPaste" rows="5" aria-label="Students to add, one per line" aria-describedby="pasteHelp"></textarea>
+        <div><button class="reset" type="button" id="btnPaste">Add these students</button></div>
+      </details>
+      <p class="msg" id="mMsg" role="status"></p>
+    </details>
+  </section>
+
+  <section class="step">
+    <h2>2. Check the sections</h2>
+    <p class="hint">Section numbers come from Canvas. Change any that should look different in WeBWorK. Students you add by hand keep the section you typed.</p>
+    <div id="sections"><p class="empty">Add a Canvas export to see its sections.</p></div>
+  </section>
+
+  <section class="step">
+    <h2>3. Check the students</h2>
+    <p class="hint">Uncheck anyone who should not be added to WeBWorK, such as someone still in Canvas who has dropped in Banner. The Canvas Test Student is left out automatically.</p>
+    <div id="issues"></div>
+    <div id="roster"><p class="empty">Students appear here once you add them.</p></div>
+  </section>
+
+  <section class="step">
+    <h2>4. Download the class list</h2>
+    <div class="actions">
+      <button class="primary" id="btnDownload" type="button" disabled>Download WeBWorK class list</button>
+      <button class="reset" type="button" data-reset>Clear everything</button>
+      <span class="msg" id="dlMsg" role="status"></span>
+    </div>
+    <p class="hint" id="fileNameHint" style="margin-top:10px"></p>
+    <details class="formula">
+      <summary>What is in the file</summary>
+      <p>Each student has one line with the abc123 login (used as both the student ID and the WeBWorK username), last name, first name, enrolled status, section and student permission level.</p>
+      <p>The password column is filled with 40 random letters and numbers. It is only a placeholder, not a password to give to students. It keeps students signing in to WeBWorK with their UTSA username and password (single sign on). New placeholders are made with each download, and that does not affect how students sign in.</p>
+    </details>
+  </section>
+
+  <section class="step">
+    <h2>5. Import it into WeBWorK</h2>
+    <p class="hint">Menu names can differ slightly between versions of WeBWorK.</p>
+    <div class="howto">
+      <details open>
+        <summary>Add the students</summary>
+        <div class="body">
+          <ol>
+            <li>In your WeBWorK course, open <span class="ui">File Manager</span>. Click <span class="ui">Choose File</span>, pick the .lst file, then click <span class="ui">Upload</span>.</li>
+            <li>Open <span class="ui">Accounts Manager</span> (called Classlist Editor in older versions) and choose the <span class="ui">Import</span> tab.</li>
+            <li>Under <span class="ui">Import users from what file?</span>, choose your .lst file.</li>
+            <li>Set <span class="ui">Replace which users?</span> to <span class="ui">no users</span>. If you see <span class="ui">Add which new users?</span>, choose <span class="ui">any users</span>.</li>
+            <li>Click the button at the bottom of the tab, labeled <span class="ui">Import</span> or <span class="ui">Take Action</span>.</li>
+          </ol>
+          <p class="note"><strong>Upload the file as it is.</strong> It is already a .lst file, so it does not need to be renamed. Opening and saving it in Excel can change section 01 to 1.</p>
+          <p class="note"><strong>Keep it on no users.</strong> Students already in the course are skipped, so you can import a new list whenever students add the class. Replacing users would reset the account details of anyone already in the course.</p>
+        </div>
+      </details>
+      <details open>
+        <summary>Assign the homework to the new students</summary>
+        <div class="body">
+          <ol>
+            <li>Open <span class="ui">Instructor Tools</span>.</li>
+            <li>Select the new students in the <span class="ui">Users</span> list and every homework set in the <span class="ui">Sets</span> list. Hold Ctrl (Command on a Mac) to select more than one.</li>
+            <li>Click <span class="ui">Assign</span> next to selected users to selected sets.</li>
+          </ol>
+          <p class="note">Importing a class list does not assign homework. Students will not see any sets until this step is done.</p>
+        </div>
+      </details>
+      <details>
+        <summary>When a student drops</summary>
+        <div class="body">
+          <p>This file only adds students. If someone drops, change their status to <span class="ui">Drop</span> in the Accounts Manager. Deleting a student also deletes their WeBWorK work.</p>
+        </div>
+      </details>
+      <details>
+        <summary>When you are finished</summary>
+        <div class="body">
+          <p>The .lst file is a student record. Delete it from File Manager and from your Downloads folder once the students are in WeBWorK.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===== core logic (pure functions) ===== */
+function parseCSV(text){
+  if(text.charCodeAt(0)===0xFEFF) text=text.slice(1);
+  const rows=[]; let row=[], f='', q=false, i=0;
+  while(i<text.length){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){f+='"';i+=2;continue;} q=false;i++;continue; }
+      f+=c;i++;continue;
+    }
+    if(c==='"'){q=true;i++;continue;}
+    if(c===','){row.push(f);f='';i++;continue;}
+    if(c==='\r'){i++;continue;}
+    if(c==='\n'){row.push(f);rows.push(row);row=[];f='';i++;continue;}
+    f+=c;i++;
+  }
+  if(f!==''||row.length){row.push(f);rows.push(row);}
+  return rows;
+}
+function toCSV(rows){
+  return rows.map(r=>r.map(v=>{
+    v=v==null?'':String(v);
+    return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  }).join(',')).join('\n')+'\n';
+}
+const KEY_LENGTH=40;
+function clean(s){ return String(s==null?'':s).replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim(); }
+/* MAT-1073-07A-Fall 2026-College Algebra gives course MAT 1073, section 07 */
+function parseSection(s){
+  const m=String(s).match(/([A-Za-z]{2,4})\s*[-_ ]?\s*(\d{4})\s*[.\-_ ]\s*([A-Za-z0-9]{1,4})(?![A-Za-z0-9])/);
+  if(!m) return null;
+  let sec=m[3].toUpperCase();
+  const d=sec.match(/^(\d+)[A-Z]$/); if(d) sec=d[1];
+  return {course:m[1].toUpperCase()+' '+m[2],sec};
+}
+function isTest(last,first){ return /^student$/i.test(last)&&/^test$/i.test(first)||/^test student$/i.test((first+' '+last).trim()); }
+/* A login WeBWorK accepts: letters, numbers, period, underscore, hyphen and @ */
+function validLogin(l){ return /^[-a-z0-9_.@]+$/i.test(l); }
+function parseCanvas(rows,file){
+  const hdr=(rows[0]||[]).map(h=>h.trim().toLowerCase());
+  const ix=(...n)=>{for(const x of n){const i=hdr.indexOf(x);if(i>=0)return i;}return -1;};
+  const iName=ix('student'), iLast=ix('lastname','last name'), iFirst=ix('firstname','first name'), iLogin=ix('sis login id','username'), iSec=ix('section');
+  if(iLogin<0||(iName<0&&iLast<0)) throw new Error(file+' does not look like a Canvas gradebook export (no login or student name column).');
+  const pp=rows.findIndex(r=>(r[0]||'').trim().toLowerCase()==='points possible');
+  const out=[];
+  for(let r=pp>=0?pp+1:1;r<rows.length;r++){
+    const row=rows[r]; if(!row||row.length<2) continue;
+    let last,first;
+    if(iLast>=0){ last=clean(row[iLast]); first=iFirst>=0?clean(row[iFirst]):''; }
+    else{ const n=clean(row[iName]), c=n.indexOf(','); last=c>=0?n.slice(0,c).trim():n; first=c>=0?n.slice(c+1).trim():''; }
+    if(!last&&!first) continue;
+    if(isTest(last,first)) continue;
+    out.push({last,first,login:clean(row[iLogin]).toLowerCase(),section:iSec>=0?clean(row[iSec]):'',file});
+  }
+  return out;
+}
+/* One entry per login. A student in more than one section or file is kept once, in the first section found. */
+function mergeStudents(lists){
+  const seen=new Map(), all=[];
+  lists.flat().forEach(s=>{
+    const parts=s.section.split(/\s*,\s*|\s+and\s+/).filter(Boolean);
+    const secs=parts.length>1&&parts.every(parseSection)?parts:[s.section];
+    const had=s.login&&seen.get(s.login);
+    if(had&&s.manual){ had.dup=true; return; }
+    if(had){ secs.forEach(x=>{ if(!had.sections.includes(x)) had.sections.push(x); }); return; }
+    const e={last:s.last,first:s.first,login:s.login,sections:secs,manual:!!s.manual,id:all.length};
+    all.push(e); if(s.login) seen.set(s.login,e);
+  });
+  return all;
+}
+/* Lines pasted from Excel or typed: last, first, abc123, section. "Last, First" in one cell also works. */
+function padSection(x){ x=clean(x); return /^\d$/.test(x)?'0'+x:x; }
+function parsePasted(text){
+  const good=[], bad=[];
+  String(text).split(/\r?\n/).forEach(line=>{
+    if(!line.trim()) return;
+    const cells=(line.includes('\t')?line.split('\t').map(c=>c.trim().replace(/^"(.*)"$/,'$1').replace(/""/g,'"')):(parseCSV(line)[0]||[])).map(clean);
+    if(/^last ?name$/i.test(cells[0])||cells.some(c=>/^username$/i.test(c))) return;
+    let li=cells.findIndex(c=>/^[a-z]{3}\d{3}$/i.test(c)); if(li<0) li=cells.length>2?2:-1;
+    let names=li>0?cells.slice(0,li).filter(Boolean):[];
+    if(names.length===1&&names[0].includes(',')) names=names[0].split(',').map(clean);
+    const login=li>0?cells[li].toLowerCase():'';
+    if(!login||!names[0]||!validLogin(login)) bad.push(clean(line)); 
+    else good.push({last:names[0],first:names[1]||'',login,section:padSection(cells[li+1]||''),manual:true});
+  });
+  return {good,bad};
+}
+/* 40 characters, each a random letter or digit, from the browser's secure generator */
+function randomKey(){
+  const pick=n=>{ const a=new Uint8Array(1), lim=256-256%n; do{ crypto.getRandomValues(a); }while(a[0]>=lim); return a[0]%n; };
+  let k='';
+  while(k.length<KEY_LENGTH) k+=pick(2)?String(pick(10)):String.fromCharCode(97+pick(26));
+  return k;
+}
+/* student ID, last, first, status, comment, section, recitation, email, username, password, permission */
+function buildLst(students,labelOf){
+  return toCSV(students.map(s=>[s.login,s.last,s.first,'C','',labelOf(s),'','',s.login,randomKey(),'0']));
+}
+function lstName(students,labelOf){
+  const parsed=students.filter(s=>!s.manual).map(s=>parseSection(s.sections[0]));
+  const courses=[...new Set(parsed.filter(Boolean).map(p=>p.course.replace(' ','')))];
+  const secs=[...new Set(students.map(labelOf))].filter(Boolean).map(x=>x.replace(/[^A-Za-z0-9]+/g,'')).filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const base=courses.length===1&&parsed.every(Boolean)?courses[0]:'WeBWorK';
+  return base+(secs.length&&secs.length<=8?(secs.length>1?'_Sections_':'_Section_')+secs.join('_'):'_class_list')+'.lst';
+}
+/* ===== end core logic ===== */
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Math Gym TAs marked on the grade export pages, remembered by login in this browser */
+function taLogins(){ try{ const v=JSON.parse(localStorage.getItem('mathgym.tas')||'[]'); return new Set(Array.isArray(v)?v.map(x=>String(x).toLowerCase()):[]); }catch(e){ return new Set(); } }
+let files=[], manual=[], labels={}, excluded={}, students=[];
+
+function labelFor(sec){ if(labels[sec]!==undefined) return labels[sec]; const p=parseSection(sec); return p?p.sec:sec; }
+const labelOf=s=>s.manual?s.sections[0]:clean(labelFor(s.sections[0]));
+const usable=s=>!!s.login&&validLogin(s.login);
+const isTA=s=>taLogins().has(s.login);
+const included=s=>usable(s)&&!(excluded[s.login]!==undefined?excluded[s.login]:isTA(s));
+
+async function readFile(f){
+  const buf=await f.arrayBuffer();
+  try{ return new TextDecoder('utf-8',{fatal:true}).decode(buf); }
+  catch(e){ return new TextDecoder('windows-1252').decode(buf); }
+}
+async function ingest(list){
+  const errs=[];
+  for(const f of list){
+    try{
+      const st=parseCanvas(parseCSV(await readFile(f)),f.name);
+      if(!st.length) throw new Error(f.name+' has no students in it.');
+      const i=files.findIndex(x=>x.name===f.name);
+      if(i>=0) files[i]={name:f.name,students:st}; else files.push({name:f.name,students:st});
+    }catch(e){ errs.push(e.message); }
+  }
+  render();
+  const el=$('stCanvas');
+  if(errs.length){ el.textContent=errs.join(' '); el.classList.add('err'); }
+}
+function render(){
+  students=mergeStudents([...files.map(f=>f.students),manual]);
+  const el=$('stCanvas'); el.classList.remove('err');
+  el.textContent=files.length?files.length+' file'+(files.length===1?'':'s')+' added, '+students.filter(s=>!s.manual).length+' students':'';
+  $('dropCanvas').classList.toggle('done',!!files.length);
+  $('fileList').innerHTML=files.map((f,i)=>`<span class="tachip">${esc(f.name)} <span class="talogin">${f.students.length} students</span><button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button></span>`).join('');
+  document.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{ files.splice(+b.dataset.rm,1); render(); }));
+  const fromCanvas=students.filter(s=>!s.manual);
+  if(!fromCanvas.length) $('sections').innerHTML='<p class="empty">Add a Canvas export to see its sections.</p>';
+  if(!students.length){
+    $('roster').innerHTML='<p class="empty">Students appear here once you add them.</p>';
+    $('issues').innerHTML=''; refresh(); return;
+  }
+  const secs=[...new Set(fromCanvas.map(s=>s.sections[0]))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  if(fromCanvas.length) $('sections').innerHTML='<div class="tablewrap"><table><thead><tr><th scope="col">Section in Canvas</th><th scope="col">Students</th><th scope="col">Section in WeBWorK</th></tr></thead><tbody>'+secs.map((s,i)=>`<tr><td>${esc(s)||'(no section listed)'}</td><td>${fromCanvas.filter(x=>x.sections[0]===s).length}</td><td><input class="sec" type="text" maxlength="30" data-sec="${i}" value="${esc(labelFor(s))}" aria-label="WeBWorK section for ${esc(s)||'students with no section'}"></td></tr>`).join('')+'</tbody></table></div>';
+  document.querySelectorAll('[data-sec]').forEach(n=>n.addEventListener('input',()=>{ labels[secs[+n.dataset.sec]]=n.value; refresh(); }));
+  const sorted=students.slice().sort((a,b)=>labelOf(a).localeCompare(labelOf(b),undefined,{numeric:true})||a.last.localeCompare(b.last)||a.first.localeCompare(b.first));
+  $('roster').innerHTML='<div class="tablewrap roster"><table><thead><tr><th scope="col">Add</th><th scope="col">Last name</th><th scope="col">First name</th><th scope="col">Login</th><th scope="col">Section</th><th scope="col">Note</th></tr></thead><tbody>'+sorted.map(s=>{
+    let note='';
+    if(!s.login) note='<span class="pill bad">No login in Canvas, not added</span>';
+    else if(!usable(s)) note='<span class="pill bad">Login has characters WeBWorK does not allow, not added</span>';
+    else if(isTA(s)) note='<span class="pill flag">Marked as a Math Gym TA</span>';
+    else if(!/^[a-z]{3}\d{3}$/.test(s.login)) note='<span class="pill flag">Login is not in abc123 form</span>';
+    if(s.sections.length>1) note+=' <span class="pill flag">In more than one section, using the first</span>';
+    if(s.manual) note+=` <span class="pill">Added by hand</span> <button type="button" class="rm" data-unadd="${esc(s.login)}" aria-label="Remove ${esc(s.first+' '+s.last)}">Remove</button>`;
+    if(s.dup) note+=' <span class="pill">Also added by hand, listed once</span>';
+    return `<tr data-row="${s.id}"><td><input type="checkbox" data-id="${s.id}"${included(s)?' checked':''}${usable(s)?'':' disabled'} aria-label="Add ${esc(s.first+' '+s.last)}"></td><td>${esc(s.last)}</td><td>${esc(s.first)}</td><td>${esc(s.login)}</td><td data-lab="${s.id}"></td><td>${note}</td></tr>`;
+  }).join('')+'</tbody></table></div>';
+  document.querySelectorAll('[data-id]').forEach(n=>n.addEventListener('change',()=>{ excluded[students[+n.dataset.id].login]=!n.checked; refresh(); }));
+  document.querySelectorAll('[data-unadd]').forEach(b=>b.addEventListener('click',()=>{ manual=manual.filter(m=>m.login!==b.dataset.unadd); render(); }));
+  const issues=[], names=l=>l.map(s=>esc(s.last+', '+s.first)).join('; ');
+  const none=students.filter(s=>!s.login), bad=students.filter(s=>s.login&&!usable(s)), multi=students.filter(s=>s.sections.length>1), odd=students.filter(s=>usable(s)&&!isTA(s)&&!/^[a-z]{3}\d{3}$/.test(s.login));
+  const courses=[...new Set(fromCanvas.map(s=>parseSection(s.sections[0])).filter(Boolean).map(p=>p.course))];
+  if(courses.length>1) issues.push('These exports are from more than one course: '+esc(courses.join(', '))+'. Make a separate list for each WeBWorK course.');
+  if(none.length) issues.push('No login in Canvas, so they will not be added: '+names(none));
+  if(bad.length) issues.push('Login not allowed in WeBWorK, so they will not be added: '+names(bad));
+  const noSec=students.filter(s=>s.manual&&!s.sections[0]);
+  if(noSec.length) issues.push('Added by hand with no section: '+names(noSec));
+  if(odd.length) issues.push('Login is not in abc123 form. Check that these students can sign in to WeBWorK: '+names(odd));
+  if(multi.length) issues.push('Listed in more than one section and added once, using the first section: '+names(multi));
+  $('issues').innerHTML=issues.length?'<div class="issues" style="margin:0 0 14px"><strong>Check before importing</strong><ul>'+issues.map(i=>'<li>'+i+'</li>').join('')+'</ul></div>':'';
+  refresh();
+}
+function refresh(){
+  const inc=students.filter(included);
+  document.querySelectorAll('[data-lab]').forEach(td=>{ td.textContent=labelOf(students[+td.dataset.lab]); });
+  document.querySelectorAll('[data-row]').forEach(tr=>tr.classList.toggle('off',!included(students[+tr.dataset.row])));
+  $('btnDownload').disabled=!inc.length;
+  $('dlMsg').textContent=''; $('dlMsg').className='msg';
+  $('fileNameHint').textContent=inc.length?inc.length+' student'+(inc.length===1?'':'s')+' will be saved in '+lstName(inc,labelOf):'';
+}
+$('btnDownload').addEventListener('click',()=>{
+  const inc=students.filter(included); if(!inc.length) return;
+  const name=lstName(inc,labelOf), a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([buildLst(inc,labelOf)],{type:'application/octet-stream'}));
+  a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  $('dlMsg').textContent='Downloaded '+name+' with '+inc.length+' student'+(inc.length===1?'':'s')+'.'; $('dlMsg').className='msg good';
+});
+function mMsg(t,err){ $('mMsg').textContent=t; $('mMsg').className='msg'+(err?' err':' good'); }
+function addManual(list){
+  const have=new Set(manual.map(m=>m.login)), fresh=[];
+  list.forEach(m=>{ if(!have.has(m.login)){ have.add(m.login); fresh.push(m); } });
+  manual.push(...fresh); render(); return fresh.length;
+}
+const count=n=>n+' student'+(n===1?'':'s');
+$('addForm').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const last=clean($('mLast').value), first=clean($('mFirst').value), login=clean($('mLogin').value).toLowerCase(), section=padSection($('mSec').value);
+  if(!last||!login) return mMsg('Enter a last name and an abc123.',true);
+  if(!validLogin(login)) return mMsg('That abc123 has a character WeBWorK does not allow.',true);
+  if(!addManual([{last,first,login,section,manual:true}])) return mMsg(login+' is already on the list.',true);
+  mMsg('Added '+(first?first+' ':'')+last+'.');
+  ['mLast','mFirst','mLogin'].forEach(i=>{$(i).value='';}); $('mLast').focus();
+});
+$('btnPaste').addEventListener('click',()=>{
+  const {good,bad}=parsePasted($('mPaste').value);
+  if(!good.length&&!bad.length) return mMsg('Paste at least one student first.',true);
+  const n=addManual(good), skipped=good.length-n;
+  $('mPaste').value=bad.join('\n');
+  mMsg('Added '+count(n)+'.'+(skipped?' Skipped '+count(skipped)+' already on the list.':'')+(bad.length?' These lines are missing a name or an abc123, so they were left in the box to fix.':''),!!bad.length);
+});
+const d=$('dropCanvas'), inp=$('inCanvas');
+['dragenter','dragover'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.add('hover');}));
+['dragleave','drop'].forEach(e=>d.addEventListener(e,()=>d.classList.remove('hover')));
+d.addEventListener('drop',ev=>{ev.preventDefault();ingest([...ev.dataTransfer.files]);});
+inp.addEventListener('change',()=>{ const l=[...inp.files]; inp.value=''; ingest(l); });
+document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{ files=[]; manual=[]; labels={}; excluded={}; $('mMsg').textContent=''; $('bannerBox').open=false; ['mLast','mFirst','mLogin','mSec','mPaste'].forEach(i=>{$(i).value='';}); render(); window.scrollTo({top:0}); }));
+</script>
+</body>
+</html>

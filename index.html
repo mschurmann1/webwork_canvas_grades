@@ -60,7 +60,7 @@ h1{font-size:1.9rem;line-height:1.2;margin:0 0 8px;color:var(--navy);font-weight
 <body>
 <main>
   <h1>Canvas Grade Export Tools</h1>
-  <p class="lede">Turn WeBWorK, rubric and Amplify results into a file you can import into the Canvas gradebook. Choose the export that matches how your course grades homework and class activities.</p>
+  <p class="lede">Turn WeBWorK, rubric and Amplify results into a file you can import into the Canvas gradebook. Choose the export that matches how your course grades homework and class activities. At the start of the semester, use the class list page to add your students to WeBWorK.</p>
   <section class="privacy" aria-labelledby="privTitle">
     <h2 id="privTitle"><span aria-hidden="true">🔒</span> Student data stays on your computer</h2>
     <p>These tools run entirely in your web browser. Your Canvas, rubric, WeBWorK and Amplify files are never uploaded, and no student data is sent to or stored on a server, including GitHub.</p>
@@ -69,7 +69,7 @@ h1{font-size:1.9rem;line-height:1.2;margin:0 0 8px;color:var(--navy);font-weight
       <ul>
         <li><strong>The website only delivers the page.</strong> GitHub Pages sends this page to your browser. After that, your files are read and processed on your own computer.</li>
         <li><strong>Nothing is sent anywhere.</strong> The pages contain no code that sends data to GitHub or any other service. The only outside request loads the page font from Google Fonts, and it carries no student information.</li>
-        <li><strong>Results are saved to your computer.</strong> The Canvas import file and the report are created in your browser and saved to your Downloads folder.</li>
+        <li><strong>Results are saved to your computer.</strong> The Canvas import file, the report and the WeBWorK class list are created in your browser and saved to your Downloads folder.</li>
         <li><strong>The Rubric Toolbar works inside Canvas.</strong> It reads rubric ratings through Canvas with your own Canvas login and saves the export to your computer.</li>
         <li><strong>The Amplify Completion Check works inside Amplify.</strong> It reads the teacher dashboard you already have open and saves the completion file to your computer.</li>
         <li><strong>Downloaded files are student records.</strong> Handle them like any gradebook export: keep them on university devices and delete them when no longer needed.</li>
@@ -77,6 +77,15 @@ h1{font-size:1.9rem;line-height:1.2;margin:0 0 8px;color:var(--navy);font-weight
     </details>
   </section>
   <div class="choices">
+    <a class="choice" href="class-list.html">
+      <h2>WeBWorK Class List</h2>
+      <p>For adding students to WeBWorK. Turns Canvas gradebook exports into the .lst file WeBWorK imports, for one section or several at once. If needed, students who are in Banner but not in Canvas can be added by hand.</p>
+      <h3>Files you will need</h3>
+      <ul>
+        <li>Canvas gradebook export, one per Canvas course</li>
+      </ul>
+      <span class="go">Open WeBWorK Class List</span>
+    </a>
     <a class="choice" href="written-work.html">
       <h2>WeBWorK Written Work Export</h2>
       <p>For homework where each WeBWorK problem counts only when the written work for it earns credit on a Canvas rubric.</p>

@@ -4,9 +4,15 @@ A browser tool that combines WeBWorK scoring exports with written or upload rubr
 
 **Live tool:** https://mschurmann1.github.io/webwork_canvas_grades/
 
+## WeBWorK Class List
+
+`class-list.html` turns one or more Canvas gradebook exports into the `.lst` file WeBWorK uses to add students. Each line has the student ID, last name, first name, status, comment, section, recitation, email, username, password and permission level. The abc123 login is used as the student ID and the username. The password column holds 40 random letters and numbers as a placeholder, because students sign in with their UTSA account. Students who are in Banner but not in Canvas can be typed or pasted in.
+
+Import the file with **Replace which users?** set to **no users**, then assign the homework sets to the new students.
+
 ## Privacy
 
-All files are read and processed entirely in the browser. No gradebook, WeBWorK, or rubric data is uploaded, stored on a server, or committed to this repository. The `.gitignore` blocks CSV and Excel files as an extra safeguard.
+All files are read and processed entirely in the browser. No gradebook, class list, WeBWorK, or rubric data is uploaded, stored on a server, or committed to this repository. The `.gitignore` blocks CSV and Excel files as an extra safeguard.
 
 ## What you need
 
